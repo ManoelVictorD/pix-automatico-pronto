@@ -10,17 +10,37 @@
  * Uso: node scripts/a11y-visual-check.mjs <url> [pasta-screenshots]
  */
 import { chromium } from 'playwright-core';
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import pixelmatch from 'pixelmatch';
 import { PNG } from 'pngjs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { homedir, tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const url = process.argv[2];
-const pasta = process.argv[3] ?? '/tmp/pix-visual';
 if (!url) { console.error('Uso: node scripts/a11y-visual-check.mjs <url> [pasta]'); process.exit(2); }
-mkdirSync(pasta, { recursive: true });
+// Screenshots sempre em diretório temporário privado criado com
+// mkdtemp (nome aleatório, modo 0700): caminho previsível em /tmp
+// permitiria ataque de symlink por outro usuário local (CodeQL
+// js/insecure-temporary-file). Com pasta informada, ela é validada
+// (nunca symlink) e os arquivos vão para uma subpasta mkdtemp dentro
+// dela; sem pasta, mkdtemp direto no tmpdir.
+function prepararPasta(informada) {
+  if (!informada) return mkdtempSync(join(tmpdir(), 'pix-visual-'));
+  const base = resolve(informada);
+  if (existsSync(base)) {
+    const info = lstatSync(base);
+    if (info.isSymbolicLink() || !info.isDirectory()) {
+      throw new Error(`pasta de screenshots não é um diretório válido: ${base}`);
+    }
+  } else {
+    mkdirSync(base, { recursive: true, mode: 0o700 });
+  }
+  return mkdtempSync(join(base, 'run-'));
+}
+const pastaInformada = process.argv[3] && !process.argv[3].startsWith('--')
+  ? process.argv[3] : undefined;
+const pasta = prepararPasta(pastaInformada);
 
 function findChromium() {
   const candidates = [];

@@ -1,0 +1,33 @@
+{
+  "description": "Pix Automático Pronto: gestão de recorrência sem mover dinheiro — autorização única com valor máximo, agenda de envio na janela de 2 a 10 dias, cancelamento até 23h59 da véspera, débito 0h–8h, nova tentativa 18h–21h, comparador de tarifa do recebedor, modelos de WhatsApp e auditoria encadeada.",
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "axe-core": "^4.11.0",
+    "jsdom": "^27.4.0",
+    "playwright-core": "^1.55.0",
+    "vite": "^6.4.6",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=24.24.0"
+  },
+  "name": "pix-automatico-pronto",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "console-check": "node scripts/console-check.mjs",
+    "dev": "vite",
+    "fuzz": "node scripts/fuzz.mjs",
+    "lint": "node --check src/main.js && node --check src/lib/pix.js && node --check scripts/console-check.mjs && node --check scripts/a11y-visual-check.mjs && node --check scripts/fuzz.mjs && node --check scripts/zap-check.mjs && node --check scripts/serve.mjs",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "mutation": "node scripts/mutation-check.mjs",
+    "perf-budget": "node scripts/perf-budget.mjs",
+    "check:frescor": "node scripts/check-frescor.mjs",
+    "a11y-visual": "node scripts/a11y-visual-check.mjs"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

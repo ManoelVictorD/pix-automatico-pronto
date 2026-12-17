@@ -1,0 +1,11 @@
+{
+  "itens": [
+    {
+      "nome": "regras-e-tarifas-pix-automatico",
+      "fonte": "Levantamento de tarifas e regras do Pix Automático (05/12/2026) + Resolução BCB 597/2026, fonteData em src/lib/pix.js",
+      "atualizado_em": "2026-12-05",
+      "validadeDias": 180,
+      "contemEm": { "arquivo": "src/lib/pix.js", "trecho": "fonteData: '2026-12-05'" }
+    }
+  ]
+}

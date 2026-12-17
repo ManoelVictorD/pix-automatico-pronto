@@ -290,7 +290,9 @@ function renderAgenda() {
   const cobrancas = el('section', 'painel');
   cobrancas.append(el('h2', null, 'Cobranças e próxima ação'));
   if (!estado.cobrancas.length) {
-    cobrancas.appendChild(el('p', 'ajuda', 'Nenhuma cobrança ainda — gere a competência acima.'));
+    const vazio = el('p', 'ajuda', 'Nenhuma cobrança ainda — gere a competência acima para ver a próxima ação de cada assinante.');
+    vazio.dataset.estado = 'vazio';
+    cobrancas.appendChild(vazio);
   } else {
     const tabela = el('table', 'tabela');
     const thead = document.createElement('thead');
@@ -356,8 +358,9 @@ function renderAgenda() {
   importar.addEventListener('change', async () => {
     const arquivo = importar.files?.[0];
     if (!arquivo) return;
+    mostrarCarregando('Carregando o backup e conferindo a trilha de auditoria…');
     const importado = validarImportacao(await arquivo.text());
-    if (!importado) { toast('Arquivo inválido ou trilha de auditoria adulterada — nada foi importado.'); return; }
+    if (!importado) { render(); toast('Arquivo inválido ou trilha de auditoria adulterada — nada foi importado.'); return; }
     estado = { ...importado, demo: false };
     auditar('importacao', `${importado.assinantes.length} assinantes, ${importado.cobrancas.length} cobranças`);
     salvar(); render();
@@ -396,9 +399,21 @@ function renderMetodo() {
   return frag;
 }
 
+function mostrarCarregando(mensagem) {
+  app.setAttribute('aria-busy', 'true');
+  const caixa = el('div', 'estado-carregando');
+  caixa.dataset.estado = 'carregando';
+  caixa.setAttribute('role', 'status');
+  const barra = el('div', 'skeleton skeleton-agenda');
+  barra.setAttribute('aria-hidden', 'true');
+  caixa.append(barra, el('p', null, mensagem));
+  app.prepend(caixa);
+  return caixa;
+}
 function render() {
   const rota = location.hash.replace('#', '') || '/';
   app.replaceChildren(rota.startsWith('/metodo') ? renderMetodo() : renderAgenda());
+  app.setAttribute('aria-busy', 'false');
 }
 window.addEventListener('hashchange', render);
 render();

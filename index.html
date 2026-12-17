@@ -19,7 +19,7 @@
 <nav aria-label="Navegação principal"><a href="#/">Agenda e assinantes</a><a href="#/metodo">Regras e fontes</a></nav>
 <span class="selo">Gestão apenas — nenhum Pix é processado aqui</span>
 </div></header>
-<main id="app" aria-live="polite"><noscript><p class="erro">O Pix Automático Pronto precisa de JavaScript — todo o processamento é local, no seu aparelho.</p></noscript></main>
+<main id="app" aria-live="polite" aria-busy="true"><div class="estado-carregando" data-estado="carregando" role="status"><div class="skeleton skeleton-agenda" aria-hidden="true"></div><p>Carregando a agenda de cobranças…</p></div><noscript><p class="erro">O Pix Automático Pronto precisa de JavaScript — todo o processamento é local, no seu aparelho.</p></noscript></main>
 <footer class="rodape"><p>Pix Automático Pronto — <strong>organiza a recorrência, não movimenta valor</strong>. Autorização, débito e liquidação acontecem no PSP/banco; aqui você planeja envio, acompanha status, compara tarifa e audita. Nunca cole CPF, chave Pix ou senha de assinante. <a href="#/metodo">Regras e fontes</a>.</p></footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="module" src="./src/main.js"></script>

@@ -11,7 +11,7 @@ Camadas enumeradas: evidência, N/A por superfície inexistente ou GAP nomeado. 
 | 5 | Sistema | Build Vite + dist servido e aberto nos gates |
 | 6 | E2E/UI | console-check fluxo principal completo, 0 mensagens |
 | 7 | Acessibilidade | axe-core nos 3 viewports, zero violação séria/crítica (gate no CI) |
-| 8 | Visual | Screenshots desktop/tablet/celular olhados + overflow=0 automatizado; artefato no CI |
+| 8 | Visual | Regressão visual pixelmatch com baselines versionadas (tests/visual-baselines/, data congelada) + screenshots olhados + overflow=0; artefato no CI |
 | 9 | Performance | Performance budget medido +15% ratchet, falha no CI se estourar |
 | 10 | Carga/estresse | N/A — sem servidor; limites locais de importação (500/5000) por validação |
 | 11 | SAST | Semgrep ERROR + CodeQL security-extended, SARIF |

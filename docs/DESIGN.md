@@ -10,7 +10,7 @@ Não é dashboard genérico nem paleta da casa: a metáfora é agenda/folhinha d
 
 ## UX (AUD-03)
 
-Tarefa principal em uma tela: ver a semana, gerar competência, registrar status, copiar modelo. Estados vazios nomeados, demo rotulada, próxima ação em linguagem simples por cobrança. Responsivo 1440/820/390 sem rolagem horizontal (gate automatizado), foco visível uva, `prefers-reduced-motion` respeitado.
+Tarefa principal em uma tela: ver a semana, gerar competência, registrar status, copiar modelo. Estados carregando (skeleton da agenda com aria-busy, sem salto de layout), vazio com próxima ação e erro nomeados, demo rotulada, próxima ação em linguagem simples por cobrança. Responsivo 1440/820/390 sem rolagem horizontal (gate automatizado), foco visível uva, `prefers-reduced-motion` respeitado.
 
 ## Arsenal aplicado (AUD-08) — referência → decisão → evidência
 

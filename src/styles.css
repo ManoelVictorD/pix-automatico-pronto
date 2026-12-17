@@ -97,3 +97,11 @@ textarea{resize:vertical;margin-bottom:12px}
 @media (max-width:900px){.agenda-semana{grid-template-columns:repeat(2,1fr)}.faixa-janela{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.agenda-semana{grid-template-columns:1fr}.faixa-janela{grid-template-columns:1fr}.topo nav{margin-left:0}main{padding:20px 14px 40px}.painel{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Estados (A95): carregando com skeleton da agenda (sem salto de
+   layout) e vazio com próxima ação. */
+.estado-carregando{color:var(--menta-suave);padding:12px 0}
+.skeleton{border-radius:12px;background:#cfe8da}
+.skeleton-agenda{height:9rem;margin-bottom:10px;animation:skeleton-pulso 1.2s ease-in-out infinite alternate}
+@keyframes skeleton-pulso{from{opacity:.45}to{opacity:.9}}
+@media (prefers-reduced-motion:reduce){.skeleton-agenda{animation:none}}

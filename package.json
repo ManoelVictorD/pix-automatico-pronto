@@ -9,7 +9,10 @@
     "pngjs": "^7.0.0",
     "typescript": "5.9.3",
     "vite": "^6.4.6",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "eslint": "9.39.1",
+    "@eslint/js": "9.39.1",
+    "globals": "16.5.0"
   },
   "engines": {
     "node": ">=24.24.0"
@@ -21,7 +24,7 @@
     "console-check": "node scripts/console-check.mjs",
     "dev": "vite",
     "fuzz": "node scripts/fuzz.mjs",
-    "lint": "node --check src/main.js && node --check src/lib/pix.js && node --check scripts/console-check.mjs && node --check scripts/a11y-visual-check.mjs && node --check scripts/fuzz.mjs && node --check scripts/zap-check.mjs && node --check scripts/serve.mjs",
+    "lint": "eslint src scripts tests && node --check src/main.js",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -30,7 +33,8 @@
     "perf-budget": "node scripts/perf-budget.mjs",
     "check:frescor": "node scripts/check-frescor.mjs",
     "a11y-visual": "node scripts/a11y-visual-check.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "qa:visual": "node scripts/qa-visual.mjs"
   },
   "type": "module",
   "version": "1.0.0"

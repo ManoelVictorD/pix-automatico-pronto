@@ -37,3 +37,5 @@ em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
 
 Canário A49: presente em README.md e THREAT-MODEL.md, conferido por leitura
 de arquivo; URL nunca acessada.
+
+Evidência adicional 17/12: `scripts/qa-visual.mjs` no CI (axe 0 nos 3 viewports, console-zero, estados carregando/vazio/erro, baseline visual) e `tests/antecipatorios.test.js`.

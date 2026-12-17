@@ -1,0 +1,40 @@
+{
+  "dir": "dist",
+  "base": "/",
+  "toolsDir": ".",
+  "baseline": "tests/visual/baseline-desktop.png",
+  "maxDiffRatio": 0.045,
+  "estados": {
+    "carregando": {
+      "atrasarPadrao": "**/*.js"
+    },
+    "vazio": {
+      "seedLocalStorage": {
+        "pix-automatico-pronto-v1": "{\"versao\": 1, \"assinantes\": [{\"id\": \"loja-teste\", \"nome\": \"Loja Teste\", \"plano\": \"Mensalidade\", \"valor\": 99.9, \"valorMaximo\": 130, \"diaVencimento\": 10, \"autorizacao\": \"autorizado\", \"psp\": \"PSP A\", \"tarifa\": 1.2, \"contato\": \"WhatsApp da loja\"}], \"cobrancas\": [], \"auditoria\": []}"
+      },
+      "passos": [
+        {
+          "esperaTexto": "Nenhuma cobrança ainda"
+        }
+      ]
+    },
+    "erro": {
+      "passos": [
+        {
+          "preencherSeletor": "#novo-nome",
+          "valor": "Loja Teste"
+        },
+        {
+          "preencherSeletor": "#novo-valor",
+          "valor": "200"
+        },
+        {
+          "clicarTexto": "Adicionar assinante"
+        },
+        {
+          "esperaTexto": "Dados recusados"
+        }
+      ]
+    }
+  }
+}

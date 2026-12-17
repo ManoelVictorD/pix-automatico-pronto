@@ -98,6 +98,7 @@ export function faseDoDia(hora) {
 
 function textoLimpo(v, max = 80) {
   if (typeof v !== 'string') return '';
+  // eslint-disable-next-line no-control-regex -- sanitização intencional de caracteres de controle
   return v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 function contemDocumento(texto) {
@@ -403,7 +404,7 @@ function csvCelula(v) {
   if (/^[\t\r ]*[=+\-@]/.test(s) || /^[\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
-function mdCelula(v) {
+export function mdCelula(v) {
   // Escapa a barra invertida ANTES do pipe (CodeQL js/incomplete-sanitization,
   // alerta #8): sem isso, um nome como 'A\\|B' escaparia o pipe com a barra
   // do próprio usuário e quebraria a tabela Markdown.

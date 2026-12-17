@@ -48,6 +48,5 @@ const server = createServer(async (req, res) => {
   }
 });
 server.listen(port, '127.0.0.1', () => {
-  // eslint-disable-next-line no-console
   console.log(`Servindo ${root} em http://127.0.0.1:${port}/`);
 });

@@ -98,7 +98,7 @@ export function faseDoDia(hora) {
 
 function textoLimpo(v, max = 80) {
   if (typeof v !== 'string') return '';
-  // eslint-disable-next-line no-control-regex -- sanitização intencional de caracteres de controle
+  // eslint-disable-next-line no-control-regex
   return v.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 }
 function contemDocumento(texto) {

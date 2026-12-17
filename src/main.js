@@ -33,8 +33,7 @@ function salvar() {
     localStorage.setItem(CHAVE, exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria));
     return true;
   } catch {
-    // Falha de persistencia NUNCA silenciosa (auditoria 17/12): o usuario
-    // precisa saber que o estado nao foi guardado neste aparelho.
+    // Falha de persistencia nunca silenciosa (quintupla 17/12).
     toast('Não consegui guardar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora para não perder o trabalho.');
     return false;
   }

@@ -334,9 +334,8 @@ export function registrarAuditoria(trilha, evento, detalhe, quandoISO) {
   const base = { quando: textoLimpo(quandoISO, 40), evento: textoLimpo(evento, 60), detalhe: textoLimpo(detalhe, 160), anterior };
   const completa = [...lista, { ...base, hash: hashElo(JSON.stringify(base)) }];
   if (completa.length <= LIMITE_TRILHA) return completa;
-  // Teto com checkpoint verificavel (mesmo padrao do folha-consignado):
-  // a trilha nao cresce sem limite no localStorage nem se declara
-  // quebrada por rotacao (auditoria quintupla 17/12, melhoria 7).
+  // Teto com checkpoint verificavel: sem crescimento ilimitado nem
+  // cadeia "quebrada" por rotacao (quintupla 17/12).
   const retidos = completa.slice(-(LIMITE_TRILHA - 1));
   const ultimoDescartado = completa[completa.length - retidos.length - 1];
   const detalheCheckpoint = textoLimpo(

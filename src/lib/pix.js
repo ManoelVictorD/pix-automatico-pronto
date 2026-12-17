@@ -105,10 +105,15 @@ function contemDocumento(texto) {
   return digitos.length >= 11 || /@/.test(texto) || /\d{3}\.\d{3}\.\d{3}-\d{2}/.test(texto)
     || /\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}/.test(texto);
 }
+// Sem clamp silencioso (auditoria 17/12): valor fora da faixa é
+// RECUSADO (null), nunca corrigido calado — quem cadastra um teto
+// precisa saber que o sistema guardou outro número, ou nenhum.
 function numero(v, min, max) {
   const n = typeof v === 'string' ? Number(v.replace(',', '.')) : Number(v);
   if (!Number.isFinite(n)) return null;
-  return Math.min(max, Math.max(min, Math.round(n * 100) / 100));
+  const arredondado = Math.round(n * 100) / 100;
+  if (arredondado < min || arredondado > max) return null;
+  return arredondado;
 }
 function idLimpo(v) {
   const s = textoLimpo(v, 48).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '');
@@ -118,7 +123,12 @@ function idLimpo(v) {
 export function normalizarAssinante(bruto) {
   if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
   const nome = textoLimpo(bruto.nome, 60);
-  if (!nome || contemDocumento(nome)) return null;
+  const plano = textoLimpo(bruto.plano, 40) || 'Plano mensal';
+  const psp = textoLimpo(bruto.psp, 40) || 'PSP recebedor';
+  const contato = textoLimpo(bruto.contato, 40) || 'WhatsApp do assinante';
+  // Minimização LGPD vale para TODOS os campos de texto, não só o nome:
+  // CPF/e-mail/telefone em plano, PSP ou contato também é recusado.
+  if (!nome || [nome, plano, psp, contato].some(contemDocumento)) return null;
   const valor = numero(bruto.valor, 0.01, 1000000);
   const valorMaximo = numero(bruto.valorMaximo, 0.01, 1000000);
   if (valor === null || valorMaximo === null || valor > valorMaximo) return null;
@@ -129,14 +139,14 @@ export function normalizarAssinante(bruto) {
   return {
     id: idLimpo(bruto.id) ?? idLimpo(nome) ?? 'assinante',
     nome,
-    plano: textoLimpo(bruto.plano, 40) || 'Plano mensal',
+    plano,
     valor,
     valorMaximo,
     diaVencimento: dia,
     autorizacao: STATUS_AUTORIZACAO.includes(bruto.autorizacao) ? bruto.autorizacao : 'pendente',
-    psp: textoLimpo(bruto.psp, 40) || 'PSP recebedor',
+    psp,
     tarifa,
-    contato: textoLimpo(bruto.contato, 40) || 'WhatsApp do assinante',
+    contato,
   };
 }
 
@@ -153,7 +163,9 @@ export function normalizarCobranca(bruto) {
   if (valor === null) return null;
   const envio = ehData(bruto.dataEnvio) && envioNaJanela(bruto.dataEnvio, bruto.vencimento)
     ? bruto.dataEnvio : janelaEnvio(bruto.vencimento).inicio;
-  const tentativas = Math.min(9, Math.max(0, Math.trunc(Number(bruto.tentativas)) || 0));
+  const tentativasBrutas = bruto.tentativas === undefined ? 0 : Number(bruto.tentativas);
+  if (!Number.isInteger(tentativasBrutas) || tentativasBrutas < 0 || tentativasBrutas > 9) return null;
+  const tentativas = tentativasBrutas;
   return {
     id: idLimpo(bruto.id) ?? `${assinanteId}-${bruto.competencia}`,
     assinanteId,
@@ -196,11 +208,37 @@ const TRANSICOES = {
   falhou: {},
   cancelada: {},
 };
-export function transicionar(cobranca, evento) {
+// A máquina de estados conhece o relógio (auditoria 17/12): enviar só
+// dentro da janela 2–10 dias, cancelar só até 23h59 da véspera
+// (America/Sao_Paulo), debitar/falhar nunca antes do vencimento —
+// falha da madrugada só após 8h e a do retry só após 21h. Sem o
+// instante atual válido, nenhuma transição acontece.
+export function transicionar(cobranca, evento, agoraISO) {
   const c = normalizarCobranca(cobranca);
   if (!c) return { ok: false, motivo: 'cobrança inválida' };
   const destino = TRANSICOES[c.status]?.[evento];
   if (!destino) return { ok: false, motivo: `transição ${c.status} --${evento}--> não permitida` };
+  const agora = partesSP(agoraISO);
+  if (!agora) return { ok: false, motivo: 'data/hora atual necessária para registrar a transição' };
+  if (evento === 'enviar' && !envioNaJanela(agora.data, c.vencimento)) {
+    const j = janelaEnvio(c.vencimento);
+    return { ok: false, motivo: `fora da janela de envio: enviar entre ${formatarData(j.inicio)} e ${formatarData(j.fim)} (2–10 dias antes do vencimento)` };
+  }
+  if (evento === 'cancelar' && !podeCancelar(agoraISO, c.vencimento)) {
+    return { ok: false, motivo: 'prazo de cancelamento encerrado: era até 23h59 da véspera do vencimento' };
+  }
+  if (evento === 'debitar' && agora.data < c.vencimento) {
+    return { ok: false, motivo: `débito ainda não aconteceu: vencimento em ${formatarData(c.vencimento)} (madrugada 0h–8h)` };
+  }
+  if (evento === 'debitar' && c.status === 'retry' && agora.data === c.vencimento && agora.hora < REGRAS.retryInicio) {
+    return { ok: false, motivo: 'nova tentativa só entre 18h e 21h do vencimento' };
+  }
+  if (evento === 'falhar' && c.status === 'enviada' && (agora.data < c.vencimento || (agora.data === c.vencimento && agora.hora < REGRAS.debitoFim))) {
+    return { ok: false, motivo: 'a madrugada de débito (0h–8h do vencimento) ainda não terminou' };
+  }
+  if (evento === 'falhar' && c.status === 'retry' && (agora.data < c.vencimento || (agora.data === c.vencimento && agora.hora < REGRAS.retryFim))) {
+    return { ok: false, motivo: 'a nova tentativa (18h–21h do vencimento) ainda não terminou' };
+  }
   const nova = { ...c, status: destino };
   if (evento === 'falhar') nova.tentativas = c.tentativas + 1;
   return { ok: true, cobranca: nova };
@@ -243,7 +281,8 @@ export function agendaSemana(cobrancas, inicio) {
 }
 
 export function custoTarifa(tarifaPorDebito, debitosMes) {
-  const t = numero(tarifaPorDebito, 0, 100) ?? 0;
+  const bruta = Number(tarifaPorDebito);
+  const t = Number.isFinite(bruta) && bruta >= 0 ? Math.round(bruta * 100) / 100 : 0;
   const q = Math.max(0, Math.trunc(Number(debitosMes)) || 0);
   return { mensal: Math.round(t * q * 100) / 100, anual: Math.round(t * q * 12 * 100) / 100 };
 }
@@ -338,8 +377,14 @@ export function formatarDiaSemana(data) {
 }
 
 function csvCelula(v) {
-  const s = String(v ?? '');
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  let s = String(v ?? '');
+  // CSV injection (auditoria 17/12): célula que começa com =, +, -, @,
+  // tab ou CR vira fórmula no Excel/Sheets — neutraliza com apóstrofo.
+  if (/^[\t\r ]*[=+\-@]/.test(s) || /^[\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+function mdCelula(v) {
+  return String(v ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 }
 export function exportarCSV(assinantes, cobrancas) {
   const nomes = new Map((assinantes ?? []).map((a) => [a.id, a.nome]));
@@ -353,7 +398,7 @@ export function relatorioMarkdown(assinantes, cobrancas, hoje) {
   const r = resumo(assinantes, cobrancas, hoje);
   const nomes = new Map((assinantes ?? []).map((a) => [a.id, a.nome]));
   const linhas = (cobrancas ?? []).map(normalizarCobranca).filter(Boolean)
-    .map((c) => `| ${nomes.get(c.assinanteId) ?? c.assinanteId} | ${c.competencia} | ${formatarBRL(c.valor)} | ${formatarData(c.dataEnvio)} | ${formatarData(c.vencimento)} | ${c.status} | ${proximaAcao(c, hoje).rotulo} |`);
+    .map((c) => `| ${mdCelula(nomes.get(c.assinanteId) ?? c.assinanteId)} | ${c.competencia} | ${formatarBRL(c.valor)} | ${formatarData(c.dataEnvio)} | ${formatarData(c.vencimento)} | ${c.status} | ${mdCelula(proximaAcao(c, hoje).rotulo)} |`);
   return [
     '# Pix Automático Pronto — agenda de cobranças', '',
     `Gerado em ${formatarData(hoje)} · ${r.autorizados}/${r.assinantes} autorizados · agendado ${formatarBRL(r.valorAgendado)} · debitado ${formatarBRL(r.valorDebitado)}`,
@@ -377,8 +422,33 @@ export function validarImportacao(bruto) {
     try { obj = JSON.parse(bruto); } catch { return null; }
   }
   if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
-  const assinantes = (Array.isArray(obj.assinantes) ? obj.assinantes : []).slice(0, 500).map(normalizarAssinante).filter(Boolean);
-  const cobrancas = (Array.isArray(obj.cobrancas) ? obj.cobrancas : []).slice(0, 5000).map(normalizarCobranca).filter(Boolean);
+  const assinantesBrutos = Array.isArray(obj.assinantes) ? obj.assinantes : [];
+  const cobrancasBrutas = Array.isArray(obj.cobrancas) ? obj.cobrancas : [];
+  if (assinantesBrutos.length > 500 || cobrancasBrutas.length > 5000) return null;
+  const assinantes = assinantesBrutos.map(normalizarAssinante);
+  const cobrancas = cobrancasBrutas.map(normalizarCobranca);
+  // Importação não é porta dos fundos (auditoria 17/12): qualquer item
+  // inválido, ID duplicado, cobrança sem assinante, acima do teto
+  // autorizado, fora da competência ou ativa sem autorização recusa o
+  // backup INTEIRO — nada entra pela metade nem corrigido em silêncio.
+  if (assinantes.some((a) => !a) || cobrancas.some((c) => !c)) return null;
+  const porId = new Map();
+  for (const a of assinantes) {
+    if (porId.has(a.id)) return null;
+    porId.set(a.id, a);
+  }
+  const idsCobranca = new Set();
+  const chavesCobranca = new Set();
+  for (const c of cobrancas) {
+    if (idsCobranca.has(c.id) || chavesCobranca.has(c.chave)) return null;
+    idsCobranca.add(c.id);
+    chavesCobranca.add(c.chave);
+    const dono = porId.get(c.assinanteId);
+    if (!dono) return null;
+    if (c.valor > dono.valorMaximo) return null;
+    if (c.vencimento.slice(0, 7) !== c.competencia) return null;
+    if (['agendada', 'enviada', 'retry'].includes(c.status) && dono.autorizacao !== 'autorizado') return null;
+  }
   const auditoria = Array.isArray(obj.auditoria) ? obj.auditoria.slice(0, 5000) : [];
   if (!verificarAuditoria(auditoria)) return null;
   return { assinantes, cobrancas, auditoria };
@@ -396,7 +466,11 @@ export function estadoDemo(hoje) {
   const competencia = somarDias(base, 5).slice(0, 7);
   const cobrancas = gerarCobrancas(assinantes, competencia, []).map((c, i) => {
     if (i === 0) return { ...c, status: 'enviada' };
-    if (i === 2) return { ...c, status: 'debitada', vencimento: somarDias(base, -2), dataEnvio: somarDias(base, -9) };
+    if (i === 2) {
+      const vencimento = somarDias(base, -2);
+      const competenciaAnterior = vencimento.slice(0, 7);
+      return { ...c, status: 'debitada', vencimento, dataEnvio: somarDias(base, -9), competencia: competenciaAnterior, id: `${c.assinanteId}-${competenciaAnterior}`, chave: chaveIdempotencia(c.assinanteId, competenciaAnterior) };
+    }
     return c;
   });
   let auditoria = registrarAuditoria([], 'demo-criada', 'Dados de demonstração rotulados, gerados localmente', `${base}T09:00:00-03:00`);

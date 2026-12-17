@@ -130,7 +130,7 @@ function linhaCobranca(c, hoje) {
     const b = el('button', 'botao mini', rotulo);
     b.type = 'button';
     b.addEventListener('click', () => {
-      const r = transicionar(c, evento);
+      const r = transicionar(c, evento, new Date().toISOString());
       if (!r.ok) { toast(r.motivo); return; }
       estado.cobrancas = estado.cobrancas.map((x) => (x.id === c.id ? r.cobranca : x));
       auditar(`cobranca-${evento}`, `${nomeAssinante(c.assinanteId)} ${c.competencia}: ${c.status} → ${r.cobranca.status}`);
@@ -205,7 +205,7 @@ function secaoNovoAssinante() {
       nome: nome.value, plano: plano.value, valor: valor.value, valorMaximo: maximo.value,
       diaVencimento: dia.value, tarifa: tarifa.value, autorizacao: autorizacao.value,
     });
-    if (!novo) { toast('Confira os dados: valor não pode passar do máximo autorizado e nome não pode conter documento.'); return; }
+    if (!novo) { toast('Dados recusados, nada foi ajustado em silêncio: valor fora da faixa ou acima do máximo autorizado, ou documento/e-mail em nome, plano ou contato.'); return; }
     if (estado.assinantes.some((a) => a.id === novo.id)) novo.id = `${novo.id}-${estado.assinantes.length + 1}`;
     estado.assinantes = [...estado.assinantes, novo];
     estado.demo = false;
@@ -358,9 +358,10 @@ function renderAgenda() {
   importar.addEventListener('change', async () => {
     const arquivo = importar.files?.[0];
     if (!arquivo) return;
+    if (arquivo.size > 512000) { toast('Arquivo maior que o limite de importação — nada foi importado.'); return; }
     mostrarCarregando('Carregando o backup e conferindo a trilha de auditoria…');
     const importado = validarImportacao(await arquivo.text());
-    if (!importado) { render(); toast('Arquivo inválido ou trilha de auditoria adulterada — nada foi importado.'); return; }
+    if (!importado) { render(); toast('Backup recusado por inteiro: trilha adulterada, ID duplicado, cobrança acima do teto autorizado ou fora da competência — nada foi importado.'); return; }
     estado = { ...importado, demo: false };
     auditar('importacao', `${importado.assinantes.length} assinantes, ${importado.cobrancas.length} cobranças`);
     salvar(); render();

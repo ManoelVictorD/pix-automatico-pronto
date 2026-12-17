@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2 — 2026-12-17
+
+- Correções da auditoria quíntupla (passadas 3/4): importação recusa por inteiro cobrança acima do teto autorizado, fora da competência, sem assinante, ativa sem autorização ou com ID duplicado; CSV exportado neutraliza fórmula e Markdown escapa pipe; número fora da faixa é recusado, nunca truncado em silêncio; CPF/e-mail em contato/plano/PSP também é recusado; transição de status exige instante e respeita janela de envio, cancelamento 23h59 e horários de débito/retry; service worker com shell exato e network-first (cache v2).
+
 ## 1.0.1 — 2026-12-17
 
 - Regressão visual pixelmatch com baselines versionadas (data congelada); estado carregando com skeleton aria-busy; AUD-06 registrado com evidência da superfície de dados.

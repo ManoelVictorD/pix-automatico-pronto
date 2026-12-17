@@ -100,16 +100,16 @@ describe('geração idempotente e máquina de estados', () => {
     expect(gerarCobrancas(lista, '2026-12', primeira)).toHaveLength(0);
     expect(gerarCobrancas(lista, '2027-01', primeira)).toHaveLength(1);
   });
-  it('transições válidas e inválidas', () => {
+  it('transições válidas e inválidas (com instante dentro das janelas)', () => {
     const [c] = gerarCobrancas([assinante()], '2026-12', []);
-    expect(transicionar(c, 'debitar').ok).toBe(false);
-    const enviada = transicionar(c, 'enviar').cobranca;
-    const retry = transicionar(enviada, 'falhar').cobranca;
+    expect(transicionar(c, 'debitar', '2026-12-20T05:00:00-03:00').ok).toBe(false);
+    const enviada = transicionar(c, 'enviar', '2026-12-15T10:00:00-03:00').cobranca;
+    const retry = transicionar(enviada, 'falhar', '2026-12-20T09:00:00-03:00').cobranca;
     expect(retry.status).toBe('retry');
     expect(retry.tentativas).toBe(1);
-    expect(transicionar(retry, 'debitar').cobranca.status).toBe('debitada');
-    expect(transicionar(retry, 'falhar').cobranca.status).toBe('falhou');
-    expect(transicionar({ ...c, status: 'debitada' }, 'cancelar').ok).toBe(false);
+    expect(transicionar(retry, 'debitar', '2026-12-20T19:00:00-03:00').cobranca.status).toBe('debitada');
+    expect(transicionar(retry, 'falhar', '2026-12-20T21:30:00-03:00').cobranca.status).toBe('falhou');
+    expect(transicionar({ ...c, status: 'debitada' }, 'cancelar', '2026-12-15T10:00:00-03:00').ok).toBe(false);
   });
   it('cobrança com envio fora da janela é corrigida para o início da janela', () => {
     const c = normalizarCobranca({ assinanteId: 'x', competencia: '2026-12', valor: 10, vencimento: '2026-12-20', dataEnvio: '2026-12-19' });
@@ -207,5 +207,70 @@ describe('resumo, exportação, importação e demo', () => {
     expect(formatarData('2026-12-20')).toBe('20/12/2026');
     expect(somarDias('2026-12-31', 1)).toBe('2027-01-01');
     expect(diffDias('2026-12-17', '2026-12-20')).toBe(3);
+  });
+});
+
+describe('regressão — auditoria quíntupla 17/12/2026 (passadas 3/4)', () => {
+  const backup = (assinantes, cobrancas) => JSON.stringify({ versao: 1, assinantes, cobrancas, auditoria: [] });
+  const dono = { id: 'a', nome: 'Assinante A', plano: 'Mensal', valor: 20, valorMaximo: 20, diaVencimento: 10, autorizacao: 'autorizado', psp: 'PSP A', tarifa: 1, contato: 'WhatsApp' };
+
+  it('importação recusa cobrança de R$ 9.999 com teto autorizado de R$ 20', () => {
+    const cobranca = { assinanteId: 'a', competencia: '2026-12', valor: 9999, vencimento: '2026-12-10', status: 'enviada' };
+    expect(validarImportacao(backup([dono], [cobranca]))).toBeNull();
+    expect(validarImportacao(backup([dono], [{ ...cobranca, valor: 20 }]))).not.toBeNull();
+  });
+
+  it('importação recusa vencimento fora da competência e assinante inexistente', () => {
+    const fora = { assinanteId: 'a', competencia: '2026-12', valor: 20, vencimento: '2027-05-10', status: 'enviada' };
+    expect(validarImportacao(backup([dono], [fora]))).toBeNull();
+    expect(validarImportacao(backup([dono], [{ ...fora, assinanteId: 'fantasma', vencimento: '2026-12-10' }]))).toBeNull();
+    expect(validarImportacao(backup([{ ...dono, autorizacao: 'pendente' }], [{ ...fora, vencimento: '2026-12-10' }]))).toBeNull();
+  });
+
+  it('importação recusa IDs duplicados de assinante e de cobrança', () => {
+    expect(validarImportacao(backup([dono, { ...dono, nome: 'Outra Pessoa' }], []))).toBeNull();
+    const c = { assinanteId: 'a', competencia: '2026-12', valor: 20, vencimento: '2026-12-10', status: 'agendada' };
+    expect(validarImportacao(backup([dono], [c, { ...c }]))).toBeNull();
+  });
+
+  it('CSV neutraliza fórmula (=, +, -, @) e Markdown escapa pipe', () => {
+    const [c] = gerarCobrancas([assinante()], '2026-12', []);
+    for (const nome of ['=2+5+cmd', '+2+5', '-2+5', '@SUM(1+1)', ' =2+5']) {
+      const csv = exportarCSV([{ id: c.assinanteId, nome }], [c]);
+      expect(csv.split('\n')[1].startsWith("'"), nome).toBe(true);
+      expect(csv).not.toMatch(/(^|\n)[=+\-@]/);
+    }
+    const md = relatorioMarkdown([{ id: c.assinanteId, nome: 'A|B' }], [c], '2026-12-17');
+    expect(md).toContain('A\\|B');
+  });
+
+  it('número fora da faixa é recusado, nunca truncado em silêncio', () => {
+    expect(assinante({ valor: -5 })).toBeNull();
+    expect(assinante({ valorMaximo: 2000000 })).toBeNull();
+    expect(assinante({ tarifa: 999 })).toBeNull();
+    expect(normalizarCobranca({ assinanteId: 'a', competencia: '2026-12', valor: 2000000, vencimento: '2026-12-10' })).toBeNull();
+    expect(normalizarCobranca({ assinanteId: 'a', competencia: '2026-12', valor: 10, vencimento: '2026-12-10', tentativas: 99 })).toBeNull();
+  });
+
+  it('CPF/e-mail em contato, plano ou PSP é recusado (não só no nome)', () => {
+    expect(assinante({ contato: '123.456.789-09' })).toBeNull();
+    expect(assinante({ plano: 'a@b.com' })).toBeNull();
+    expect(assinante({ psp: '11987654321' })).toBeNull();
+    expect(assinante({ contato: 'WhatsApp da recepção' })).not.toBeNull();
+  });
+
+  it('transição respeita data/hora: sem debitar futuro, enviar fora da janela ou cancelar após 23h59', () => {
+    const [c] = gerarCobrancas([assinante()], '2026-12', []); // vencimento 20/12, janela 10–18/12
+    expect(transicionar(c, 'enviar').ok).toBe(false); // sem instante
+    expect(transicionar(c, 'enviar', '2026-12-09T10:00:00-03:00').ok).toBe(false); // cedo demais
+    expect(transicionar(c, 'enviar', '2026-12-19T10:00:00-03:00').ok).toBe(false); // véspera
+    const enviada = transicionar(c, 'enviar', '2026-12-15T10:00:00-03:00').cobranca;
+    expect(transicionar(enviada, 'debitar', '2026-12-19T10:00:00-03:00').ok).toBe(false); // futuro
+    expect(transicionar(enviada, 'falhar', '2026-12-20T05:00:00-03:00').ok).toBe(false); // madrugada não acabou
+    expect(transicionar(enviada, 'cancelar', '2026-12-19T23:59:00-03:00').ok).toBe(true);
+    expect(transicionar(enviada, 'cancelar', '2026-12-20T00:00:00-03:00').ok).toBe(false);
+    const retry = transicionar(enviada, 'falhar', '2026-12-20T09:00:00-03:00').cobranca;
+    expect(transicionar(retry, 'debitar', '2026-12-20T10:00:00-03:00').ok).toBe(false); // retry só 18h–21h
+    expect(transicionar(retry, 'falhar', '2026-12-20T20:00:00-03:00').ok).toBe(false); // retry não acabou
   });
 });

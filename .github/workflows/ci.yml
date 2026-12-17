@@ -48,6 +48,9 @@ jobs:
       - name: Lint (node --check)
         run: npm run lint
 
+      - name: Typecheck (tsc checkJs)
+        run: npm run typecheck
+
       - name: Testes (Vitest)
         run: npm run test:coverage
 

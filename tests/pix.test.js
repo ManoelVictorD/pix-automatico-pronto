@@ -178,6 +178,17 @@ describe('modelos WhatsApp e auditoria encadeada', () => {
     expect(verificarAuditoria(adulterada)).toBe(false);
     expect(hashElo('x')).toHaveLength(8);
   });
+  it('trilha tem teto com checkpoint verificavel, sem crescer sem limite', () => {
+    let trilha = [];
+    for (let i = 0; i < 2005; i += 1) {
+      trilha = registrarAuditoria(trilha, 'evento', `n${i}`, '2026-12-17T09:00:00-03:00');
+    }
+    expect(trilha).toHaveLength(2000);
+    expect(trilha[0].evento).toBe('checkpoint-truncamento');
+    expect(verificarAuditoria(trilha)).toBe(true);
+    const adulterada = trilha.map((e, i) => (i === 0 ? { ...e, detalhe: 'mudou' } : e));
+    expect(verificarAuditoria(adulterada)).toBe(false);
+  });
 });
 
 describe('resumo, exportação, importação e demo', () => {

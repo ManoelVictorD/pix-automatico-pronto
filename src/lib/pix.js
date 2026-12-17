@@ -327,16 +327,37 @@ export function hashElo(texto) {
   }
   return h.toString(16).padStart(8, '0');
 }
+export const LIMITE_TRILHA = 2000;
 export function registrarAuditoria(trilha, evento, detalhe, quandoISO) {
   const lista = Array.isArray(trilha) ? trilha : [];
   const anterior = lista.length ? lista[lista.length - 1].hash : '00000000';
   const base = { quando: textoLimpo(quandoISO, 40), evento: textoLimpo(evento, 60), detalhe: textoLimpo(detalhe, 160), anterior };
-  return [...lista, { ...base, hash: hashElo(JSON.stringify(base)) }];
+  const completa = [...lista, { ...base, hash: hashElo(JSON.stringify(base)) }];
+  if (completa.length <= LIMITE_TRILHA) return completa;
+  // Teto com checkpoint verificavel (mesmo padrao do folha-consignado):
+  // a trilha nao cresce sem limite no localStorage nem se declara
+  // quebrada por rotacao (auditoria quintupla 17/12, melhoria 7).
+  const retidos = completa.slice(-(LIMITE_TRILHA - 1));
+  const ultimoDescartado = completa[completa.length - retidos.length - 1];
+  const detalheCheckpoint = textoLimpo(
+    `Trilha truncada por limite de ${LIMITE_TRILHA} registros; hash ancora ${ultimoDescartado.hash}.`, 160);
+  const baseCheckpoint = { quando: ultimoDescartado.quando, evento: 'checkpoint-truncamento', detalhe: detalheCheckpoint, anterior: ultimoDescartado.hash };
+  const checkpoint = { ...baseCheckpoint, hash: hashElo(JSON.stringify(baseCheckpoint)) };
+  return [checkpoint, ...retidos];
 }
 export function verificarAuditoria(trilha) {
   if (!Array.isArray(trilha)) return false;
   let anterior = '00000000';
-  for (const elo of trilha) {
+  let inicio = 0;
+  const checkpoint = trilha[0];
+  if (checkpoint && checkpoint.evento === 'checkpoint-truncamento') {
+    const base = { quando: checkpoint.quando, evento: checkpoint.evento, detalhe: checkpoint.detalhe, anterior: checkpoint.anterior };
+    if (hashElo(JSON.stringify(base)) !== checkpoint.hash) return false;
+    if (!String(checkpoint.detalhe).includes(checkpoint.anterior)) return false;
+    anterior = checkpoint.anterior;
+    inicio = 1;
+  }
+  for (const elo of trilha.slice(inicio)) {
     if (!elo || elo.anterior !== anterior) return false;
     const base = { quando: elo.quando, evento: elo.evento, detalhe: elo.detalhe, anterior: elo.anterior };
     if (hashElo(JSON.stringify(base)) !== elo.hash) return false;
@@ -452,7 +473,8 @@ export function validarImportacao(bruto) {
     if (c.vencimento.slice(0, 7) !== c.competencia) return null;
     if (['agendada', 'enviada', 'retry'].includes(c.status) && dono.autorizacao !== 'autorizado') return null;
   }
-  const auditoria = Array.isArray(obj.auditoria) ? obj.auditoria.slice(0, 5000) : [];
+  const auditoria = Array.isArray(obj.auditoria) ? obj.auditoria : [];
+  if (auditoria.length > LIMITE_TRILHA) return null;
   if (!verificarAuditoria(auditoria)) return null;
   return { assinantes, cobrancas, auditoria };
 }

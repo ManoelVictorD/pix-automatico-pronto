@@ -29,7 +29,15 @@ let estado = carregar();
 let mensagemAtual = '';
 
 function salvar() {
-  try { localStorage.setItem(CHAVE, exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria)); } catch { /* sem persistência, sem quebrar */ }
+  try {
+    localStorage.setItem(CHAVE, exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria));
+    return true;
+  } catch {
+    // Falha de persistencia NUNCA silenciosa (auditoria 17/12): o usuario
+    // precisa saber que o estado nao foi guardado neste aparelho.
+    toast('Não consegui guardar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora para não perder o trabalho.');
+    return false;
+  }
 }
 function auditar(evento, detalhe) {
   estado.auditoria = registrarAuditoria(estado.auditoria, evento, detalhe, new Date().toISOString());

@@ -242,6 +242,12 @@ describe('regressão — auditoria quíntupla 17/12/2026 (passadas 3/4)', () => 
     }
     const md = relatorioMarkdown([{ id: c.assinanteId, nome: 'A|B' }], [c], '2026-12-17');
     expect(md).toContain('A\\|B');
+    // Barra invertida do usuário é escapada antes do pipe: 'A\|B' não pode
+    // virar pipe "já escapado" e quebrar a coluna da tabela.
+    const mdBarra = relatorioMarkdown([{ id: c.assinanteId, nome: 'A\\|B' }], [c], '2026-12-17');
+    expect(mdBarra).toContain('A\\\\\\|B');
+    const mdSoBarra = relatorioMarkdown([{ id: c.assinanteId, nome: 'C:\\pasta' }], [c], '2026-12-17');
+    expect(mdSoBarra).toContain('C:\\\\pasta');
   });
 
   it('número fora da faixa é recusado, nunca truncado em silêncio', () => {

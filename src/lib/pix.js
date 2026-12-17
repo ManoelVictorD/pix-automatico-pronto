@@ -384,7 +384,10 @@ function csvCelula(v) {
   return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 function mdCelula(v) {
-  return String(v ?? '').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
+  // Escapa a barra invertida ANTES do pipe (CodeQL js/incomplete-sanitization,
+  // alerta #8): sem isso, um nome como 'A\\|B' escaparia o pipe com a barra
+  // do próprio usuário e quebraria a tabela Markdown.
+  return String(v ?? '').replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/[\r\n]+/g, ' ');
 }
 export function exportarCSV(assinantes, cobrancas) {
   const nomes = new Map((assinantes ?? []).map((a) => [a.id, a.nome]));

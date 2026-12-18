@@ -1,5 +1,10 @@
 # Changelog
 
+## [Não lançado]
+
+### Adicionado
+- Elevações ESP-01–21 aplicadas (2026-12-18): molde universal de especialistas, catálogo de boas práticas por disciplina, release fechada com SBOM/atestação, acessibilidade de teclado e transversal de repositório.
+
 ## Fechamento da quíntupla — 2026-12-17
 
 - Trilha de auditoria com teto de 2.000 registros e checkpoint verificável (não cresce sem limite no armazenamento local).

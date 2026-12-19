@@ -9,4 +9,9 @@ export default [
     languageOptions: { ecmaVersion: 2024, sourceType: "module", globals: { ...globals.browser, ...globals.node } },
     rules: { "no-unused-vars": ["error", { argsIgnorePattern: "^_" }] },
   },
+  {
+    // k6 injeta __ENV no runtime de carga (tests/carga.k6.js).
+    files: ["tests/**/*.k6.js"],
+    languageOptions: { globals: { __ENV: "readonly" } },
+  },
 ];

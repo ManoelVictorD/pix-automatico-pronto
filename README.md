@@ -3,6 +3,10 @@
 **Agenda de cobranças recorrentes Pix Automático para PMEs — gestão sem mover dinheiro.**
 Demo: https://manoelvictord.github.io/pix-automatico-pronto/
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-baselines/desktop.png)
+
 ## A dor
 
 O Pix Automático substitui boleto e cartão na recorrência (academia, escola, clínica, condomínio, assinatura), mas a operação tem regras que punem descuido: autorização única com **valor máximo**, cobrança enviada de **2 a 10 dias antes** do vencimento, cancelamento de um débito até **23h59 da véspera**, débito na madrugada (**0h–8h**), nova tentativa **18h–21h** e tarifa do recebedor que varia de **R$ 0,50 a R$ 3,50** por débito (levantamento de 05/12/2026). Quem controla isso em planilha perde janela, cobra acima do teto ou paga tarifa cara sem perceber. A Resolução BCB 597/2026 ainda exige monitoramento de cobrança indevida — trilha de auditoria deixa de ser luxo.

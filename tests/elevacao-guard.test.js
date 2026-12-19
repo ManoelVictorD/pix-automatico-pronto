@@ -39,3 +39,21 @@ describe('guarda — innerHTML seguro, monolito e identidade', () => {
     expect(envioNaJanela('2026-12-19', '2026-12-20')).toBe(false);
   });
 });
+
+describe('regressao CSP style-src e CLS (2026-12-19)', () => {
+  // AUD-05: o bloco de elevacao de acessibilidade vivia em <style>
+  // embutido e a CSP style-src 'self' bloqueava tudo, com erro no
+  // console e o link de pular visivel no topo. As regras vivem em
+  // src/styles.css. CLS local 0,211 no mobile: o rodape nascia visivel
+  // com o skeleton curto e era empurrado; main reserva uma tela.
+  it('nenhum bloco <style> embutido no HTML', () => {
+    const html = readFileSync(join(process.cwd(), 'index.html'), 'utf8');
+    expect(html).not.toMatch(/<style[\s>]/);
+  });
+  it('skip-link e sr-only vivem na folha externa', () => {
+    const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
+    expect(css).toContain('.skip-link{position:absolute;left:-9999px');
+    expect(css).toContain('.sr-only{position:absolute');
+    expect(css).toContain('main{min-height:100svh}');
+  });
+});

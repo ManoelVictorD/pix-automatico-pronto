@@ -54,6 +54,6 @@ describe('regressao CSP style-src e CLS (2026-12-19)', () => {
     const css = readFileSync(join(process.cwd(), 'src/styles.css'), 'utf8');
     expect(css).toContain('.skip-link{position:absolute;left:-9999px');
     expect(css).toContain('.sr-only{position:absolute');
-    expect(css).toContain('main{min-height:100svh}');
+    expect(css).toMatch(/main\{[^}]*min-height:100svh/);
   });
 });

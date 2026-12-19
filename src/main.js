@@ -1,14 +1,7 @@
 // Pix Automático Pronto — UI (só textContent/createElement: nenhum dado
 // do usuário entra como HTML). Estado em localStorage; demo rotulada na
 // primeira visita. Nenhum Pix é processado: gestão de recorrência apenas.
-import {
-  REGRAS, agendaSemana, comparadorTarifa, estadoDemo, exportarCSV,
-  exportarEstado, formatarBRL, formatarData, formatarDiaSemana,
-  gerarCobrancas, janelaEnvio, mensagemWhatsApp, normalizarAssinante,
-  partesSP, prazoCancelamento, proximaAcao, registrarAuditoria,
-  relatorioMarkdown, resumo, transicionar, validarImportacao,
-  verificarAuditoria,
-} from './lib/pix.js';
+import { REGRAS, agendaSemana, comparadorTarifa, estadoDemo, exportarCSV, exportarEstado, formatarBRL, formatarData, formatarDiaSemana, gerarCobrancas, janelaEnvio, mensagemWhatsApp, normalizarAssinante, partesSP, prazoCancelamento, proximaAcao, registrarAuditoria, relatorioMarkdown, resumo, transicionar, validarImportacao, verificarAuditoria, } from './lib/pix.js';
 
 const CHAVE = 'pix-automatico-pronto-v1';
 const app = document.getElementById('app');
@@ -52,33 +45,34 @@ function el(tag, classe, texto) {
   if (texto !== undefined) node.textContent = texto;
   return node;
 }
+const txt = (tag, texto) => el(tag, null, texto);
 function baixar(nome, conteudo, tipo) {
   const url = URL.createObjectURL(new Blob([conteudo], { type: tipo }));
-  const a = document.createElement('a');
+  const a = el('a');
   a.href = url; a.download = nome;
-  document.body.appendChild(a); a.click(); a.remove();
+  document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 function campo(rotulo, ajuda, input) {
-  const label = el('label', null, rotulo);
-  if (ajuda) label.appendChild(el('small', null, ajuda));
-  label.appendChild(input);
+  const label = txt('label', rotulo);
+  if (ajuda) label.append(txt('small', ajuda));
+  label.append(input);
   return label;
 }
 function entrada(id, tipo, valor, extras = {}) {
-  const input = document.createElement('input');
+  const input = el('input');
   input.id = id; input.type = tipo; input.value = valor ?? '';
   for (const [k, v] of Object.entries(extras)) input.setAttribute(k, v);
   return input;
 }
 function selecao(id, opcoes, valor) {
-  const s = document.createElement('select');
+  const s = el('select');
   s.id = id;
   for (const [v, rotulo] of opcoes) {
-    const o = el('option', null, rotulo);
+    const o = txt('option', rotulo);
     o.value = v;
     if (v === valor) o.selected = true;
-    s.appendChild(o);
+    s.append(o);
   }
   return s;
 }
@@ -97,8 +91,8 @@ function faixaJanela() {
   ];
   for (const [quando, oque, classe] of etapas) {
     const item = el('div', `etapa ${classe}`);
-    item.append(el('strong', null, quando), el('span', null, oque));
-    faixa.appendChild(item);
+    item.append(txt('strong', quando), txt('span', oque));
+    faixa.append(item);
   }
   return faixa;
 }
@@ -107,20 +101,20 @@ function cartaoDia(dia, hoje) {
   const cartao = el('article', `dia${dia.data === hoje ? ' hoje' : ''}`);
   const topo = el('header', 'dia-topo');
   topo.append(el('span', 'dia-semana', formatarDiaSemana(dia.data)), el('strong', 'dia-numero', dia.data.slice(8)), el('span', 'dia-mes', formatarData(dia.data).slice(3)));
-  cartao.appendChild(topo);
+  cartao.append(topo);
   const itens = [
     ...dia.envios.map((c) => ['envio', `Enviar ${nomeAssinante(c.assinanteId)} · ${formatarBRL(c.valor)}`]),
     ...dia.debitos.map((c) => ['debito', `Débito 0h–8h ${nomeAssinante(c.assinanteId)} · ${formatarBRL(c.valor)}`]),
     ...dia.prazosCancelamento.map((c) => ['prazo', `Cancelável até 23h59: ${nomeAssinante(c.assinanteId)}`]),
   ];
-  if (!itens.length) cartao.appendChild(el('p', 'dia-vazio', dia.naJanela.length ? `${dia.naJanela.length} na janela de envio` : 'Sem movimento'));
-  for (const [classe, texto] of itens) cartao.appendChild(el('p', `dia-item ${classe}`, texto));
-  if (dia.naJanela.length && itens.length) cartao.appendChild(el('p', 'dia-janela', `▦ ${dia.naJanela.length} cobrança(s) dentro da janela 2–10 dias`));
+  if (!itens.length) cartao.append(el('p', 'dia-vazio', dia.naJanela.length ? `${dia.naJanela.length} na janela de envio` : 'Sem movimento'));
+  for (const [classe, texto] of itens) cartao.append(el('p', `dia-item ${classe}`, texto));
+  if (dia.naJanela.length && itens.length) cartao.append(el('p', 'dia-janela', `▦ ${dia.naJanela.length} cobrança(s) dentro da janela 2–10 dias`));
   return cartao;
 }
 
 function linhaCobranca(c, hoje) {
-  const tr = document.createElement('tr');
+  const tr = el('tr');
   const acao = proximaAcao(c, hoje);
   const celulas = [
     nomeAssinante(c.assinanteId), c.competencia, formatarBRL(c.valor),
@@ -129,7 +123,7 @@ function linhaCobranca(c, hoje) {
   ];
   celulas.forEach((texto, i) => {
     const td = el('td', i === 5 ? `status ${c.status}` : null, texto);
-    tr.appendChild(td);
+    tr.append(td);
   });
   const tdAcoes = el('td', 'acoes');
   const eventos = { agendada: [['enviar', 'Marcar enviada'], ['cancelar', 'Cancelar']], enviada: [['debitar', 'Debitou'], ['falhar', 'Falhou'], ['cancelar', 'Cancelar']], retry: [['debitar', 'Debitou no retry'], ['falhar', 'Falhou de novo']] }[c.status] ?? [];
@@ -144,7 +138,7 @@ function linhaCobranca(c, hoje) {
       salvar(); render();
       toast(`Cobrança ${ROTULO_STATUS[r.cobranca.status].toLowerCase()} registrada na auditoria.`);
     });
-    tdAcoes.appendChild(b);
+    tdAcoes.append(b);
   }
   const msg = el('button', 'botao mini uva', 'Modelo WhatsApp');
   msg.type = 'button';
@@ -155,14 +149,14 @@ function linhaCobranca(c, hoje) {
     render();
     document.getElementById('modelo-whatsapp')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  tdAcoes.appendChild(msg);
-  tr.appendChild(tdAcoes);
+  tdAcoes.append(msg);
+  tr.append(tdAcoes);
   return tr;
 }
 
 function secaoComparador() {
   const secao = el('section', 'painel comparador');
-  secao.append(el('h2', null, 'Comparador de tarifa do recebedor'), el('p', 'ajuda', `Faixa levantada em 05/12/2026: ${formatarBRL(REGRAS.tarifaMin)} a ${formatarBRL(REGRAS.tarifaMax)} por débito. Compare o seu PSP atual com uma proposta.`));
+  secao.append(txt('h2', 'Comparador de tarifa do recebedor'), el('p', 'ajuda', `Faixa levantada em 05/12/2026: ${formatarBRL(REGRAS.tarifaMin)} a ${formatarBRL(REGRAS.tarifaMax)} por débito. Compare o seu PSP atual com uma proposta.`));
   const form = el('form', 'grade-form');
   const tarifaA = entrada('tarifa-a', 'number', '2.90', { min: '0', step: '0.01', required: '' });
   const tarifaB = entrada('tarifa-b', 'number', '0.80', { min: '0', step: '0.01', required: '' });
@@ -170,17 +164,17 @@ function secaoComparador() {
   form.append(campo('Tarifa atual (R$/débito)', null, tarifaA), campo('Tarifa proposta (R$/débito)', null, tarifaB), campo('Débitos por mês', null, debitos));
   const botao = el('button', 'botao primario', 'Comparar tarifas');
   botao.type = 'submit';
-  form.appendChild(botao);
+  form.append(botao);
   const saida = el('div', 'resultado-tarifa');
   saida.id = 'resultado-tarifa';
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const r = comparadorTarifa(Number(tarifaA.value), Number(tarifaB.value), Number(debitos.value));
     saida.replaceChildren(
-      el('p', null, `Atual: ${formatarBRL(r.a.mensal)}/mês (${formatarBRL(r.a.anual)}/ano) · Proposta: ${formatarBRL(r.b.mensal)}/mês (${formatarBRL(r.b.anual)}/ano)`),
+      txt('p', `Atual: ${formatarBRL(r.a.mensal)}/mês (${formatarBRL(r.a.anual)}/ano) · Proposta: ${formatarBRL(r.b.mensal)}/mês (${formatarBRL(r.b.anual)}/ano)`),
       el('p', 'destaque-uva', r.maisBarata === 'empate' ? 'Empate: mesma tarifa.' : `Economia com a ${r.maisBarata === 'A' ? 'atual' : 'proposta'}: ${formatarBRL(r.economiaMensal)}/mês · ${formatarBRL(r.economiaAnual)}/ano.`),
     );
-    if (r.foraDaFaixa) saida.appendChild(el('p', 'alerta', 'Atenção: alguma tarifa está fora da faixa levantada (R$ 0,50–3,50) — confira a proposta.'));
+    if (r.foraDaFaixa) saida.append(el('p', 'alerta', 'Atenção: alguma tarifa está fora da faixa levantada (R$ 0,50–3,50) — confira a proposta.'));
   });
   secao.append(form, saida);
   return secao;
@@ -188,7 +182,7 @@ function secaoComparador() {
 
 function secaoNovoAssinante() {
   const secao = el('section', 'painel');
-  secao.append(el('h2', null, 'Novo assinante'), el('p', 'ajuda', 'Sem CPF, chave Pix ou telefone completo: só nome/apelido, plano, valores e dia. A autorização acontece no banco do pagador.'));
+  secao.append(txt('h2', 'Novo assinante'), el('p', 'ajuda', 'Sem CPF, chave Pix ou telefone completo: só nome/apelido, plano, valores e dia. A autorização acontece no banco do pagador.'));
   const form = el('form', 'grade-form');
   const nome = entrada('novo-nome', 'text', '', { required: '', maxlength: '60', placeholder: 'Ex.: Academia Viva' });
   const plano = entrada('novo-plano', 'text', 'Mensalidade', { maxlength: '40' });
@@ -205,7 +199,7 @@ function secaoNovoAssinante() {
   );
   const botao = el('button', 'botao primario', 'Adicionar assinante');
   botao.type = 'submit';
-  form.appendChild(botao);
+  form.append(botao);
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const novo = normalizarAssinante({
@@ -220,7 +214,7 @@ function secaoNovoAssinante() {
     salvar(); render();
     toast(`Assinante ${novo.nome} adicionado.`);
   });
-  secao.appendChild(form);
+  secao.append(form);
   return secao;
 }
 
@@ -232,12 +226,12 @@ function renderAgenda() {
   const hero = el('section', 'hero');
   hero.append(
     el('p', 'kicker', 'Recorrência sem boleto, sem cartão — e sem surpresa'),
-    el('h1', null, 'A semana de cobranças, na janela certa'),
+    txt('h1', 'A semana de cobranças, na janela certa'),
     el('p', 'lede', 'Autorização única com valor máximo, cobrança enviada de 2 a 10 dias antes, cancelamento até 23h59 da véspera, débito na madrugada e nova tentativa à noite. Você organiza tudo aqui; o dinheiro se move no banco, nunca nesta tela.'),
   );
-  hero.appendChild(faixaJanela());
-  if (estado.demo) hero.appendChild(el('p', 'demo-selo', 'Dados de demonstração rotulados — cadastre um assinante para começar com os seus.'));
-  frag.appendChild(hero);
+  hero.append(faixaJanela());
+  if (estado.demo) hero.append(el('p', 'demo-selo', 'Dados de demonstração rotulados — cadastre um assinante para começar com os seus.'));
+  frag.append(hero);
 
   const kpis = el('section', 'kpis');
   kpis.setAttribute('aria-label', 'Resumo da recorrência');
@@ -251,32 +245,32 @@ function renderAgenda() {
   ];
   for (const [valor, rotulo] of cartoes) {
     const c = el('article', 'kpi');
-    c.append(el('strong', null, valor), el('span', null, rotulo));
-    kpis.appendChild(c);
+    c.append(txt('strong', valor), txt('span', rotulo));
+    kpis.append(c);
   }
-  frag.appendChild(kpis);
+  frag.append(kpis);
 
   const agenda = el('section', 'painel');
-  agenda.append(el('h2', null, 'Agenda da semana'), el('p', 'ajuda', 'Cartões de calendário: envio na janela, débito 0h–8h e prazo de cancelamento 23h59.'));
+  agenda.append(txt('h2', 'Agenda da semana'), el('p', 'ajuda', 'Cartões de calendário: envio na janela, débito 0h–8h e prazo de cancelamento 23h59.'));
   const grade = el('div', 'agenda-semana');
-  for (const dia of agendaSemana(estado.cobrancas, hoje)) grade.appendChild(cartaoDia(dia, hoje));
-  agenda.appendChild(grade);
-  frag.appendChild(agenda);
+  for (const dia of agendaSemana(estado.cobrancas, hoje)) grade.append(cartaoDia(dia, hoje));
+  agenda.append(grade);
+  frag.append(agenda);
 
   const assinantes = el('section', 'painel');
-  assinantes.appendChild(el('h2', null, 'Assinantes e autorização'));
+  assinantes.append(txt('h2', 'Assinantes e autorização'));
   const gradeAss = el('div', 'grade-assinantes');
   for (const a of estado.assinantes) {
     const c = el('article', 'assinante');
     c.append(
       el('span', `carimbo ${a.autorizacao}`, ROTULO_AUT[a.autorizacao]),
-      el('h3', null, a.nome),
-      el('p', null, `${a.plano} · ${formatarBRL(a.valor)}/mês · teto ${formatarBRL(a.valorMaximo)}`),
+      txt('h3', a.nome),
+      txt('p', `${a.plano} · ${formatarBRL(a.valor)}/mês · teto ${formatarBRL(a.valorMaximo)}`),
       el('p', 'ajuda', `Vence dia ${a.diaVencimento} · ${a.psp} · tarifa ${formatarBRL(a.tarifa)}/débito · ${a.contato}`),
     );
-    gradeAss.appendChild(c);
+    gradeAss.append(c);
   }
-  assinantes.appendChild(gradeAss);
+  assinantes.append(gradeAss);
   const gerar = el('form', 'linha-gerar');
   const competencia = entrada('competencia', 'month', hoje.slice(0, 7), { required: '' });
   const botaoGerar = el('button', 'botao primario', 'Gerar cobranças da competência');
@@ -291,35 +285,35 @@ function renderAgenda() {
     salvar(); render();
     toast(`${novas.length} cobrança(s) gerada(s) na janela de envio.`);
   });
-  assinantes.appendChild(gerar);
-  frag.appendChild(assinantes);
+  assinantes.append(gerar);
+  frag.append(assinantes);
 
   const cobrancas = el('section', 'painel');
-  cobrancas.append(el('h2', null, 'Cobranças e próxima ação'));
+  cobrancas.append(txt('h2', 'Cobranças e próxima ação'));
   if (!estado.cobrancas.length) {
     const vazio = el('p', 'ajuda', 'Nenhuma cobrança ainda — gere a competência acima para ver a próxima ação de cada assinante.');
     vazio.dataset.estado = 'vazio';
-    cobrancas.appendChild(vazio);
+    cobrancas.append(vazio);
   } else {
     const tabela = el('table', 'tabela');
-    const thead = document.createElement('thead');
-    const trh = document.createElement('tr');
-    for (const t of ['Assinante', 'Competência', 'Valor', 'Envio', 'Vencimento', 'Status', 'Próxima ação', 'Registrar']) trh.appendChild(el('th', null, t));
-    thead.appendChild(trh);
-    const tbody = document.createElement('tbody');
-    for (const c of [...estado.cobrancas].sort((x, y) => x.vencimento.localeCompare(y.vencimento))) tbody.appendChild(linhaCobranca(c, hoje));
+    const thead = el('thead');
+    const trh = el('tr');
+    for (const t of ['Assinante', 'Competência', 'Valor', 'Envio', 'Vencimento', 'Status', 'Próxima ação', 'Registrar']) trh.append(txt('th', t));
+    thead.append(trh);
+    const tbody = el('tbody');
+    for (const c of [...estado.cobrancas].sort((x, y) => x.vencimento.localeCompare(y.vencimento))) tbody.append(linhaCobranca(c, hoje));
     tabela.append(thead, tbody);
     const rolagem = el('div', 'rolagem');
-    rolagem.appendChild(tabela);
-    cobrancas.appendChild(rolagem);
+    rolagem.append(tabela);
+    cobrancas.append(rolagem);
   }
-  frag.appendChild(cobrancas);
+  frag.append(cobrancas);
 
   if (mensagemAtual) {
     const secao = el('section', 'painel modelo');
     secao.id = 'modelo-whatsapp';
-    secao.append(el('h2', null, 'Modelo de mensagem WhatsApp'), el('p', 'ajuda', 'Modelo pronto para copiar — sem credencial da API oficial, nada é enviado automaticamente.'));
-    const area = document.createElement('textarea');
+    secao.append(txt('h2', 'Modelo de mensagem WhatsApp'), el('p', 'ajuda', 'Modelo pronto para copiar — sem credencial da API oficial, nada é enviado automaticamente.'));
+    const area = el('textarea');
     area.id = 'texto-modelo';
     area.rows = 4;
     area.value = mensagemAtual;
@@ -331,24 +325,24 @@ function renderAgenda() {
       catch { area.select(); toast('Selecione e copie o texto do modelo.'); }
     });
     secao.append(area, copiar);
-    frag.appendChild(secao);
+    frag.append(secao);
   }
 
-  frag.appendChild(secaoComparador());
-  frag.appendChild(secaoNovoAssinante());
+  frag.append(secaoComparador());
+  frag.append(secaoNovoAssinante());
 
   const auditoria = el('section', 'painel');
   auditoria.append(
-    el('h2', null, 'Auditoria encadeada'),
+    txt('h2', 'Auditoria encadeada'),
     el('p', 'ajuda', verificarAuditoria(estado.auditoria)
       ? `Trilha íntegra: ${estado.auditoria.length} registro(s), cada um ligado ao hash do anterior. Cobrança indevida se investiga com trilha — espírito da Resolução BCB 597/2026.`
       : 'Trilha adulterada: a verificação de hash falhou.'),
   );
   const lista = el('ol', 'trilha');
   for (const elo of [...estado.auditoria].slice(-8).reverse()) {
-    lista.appendChild(el('li', null, `${elo.quando.slice(0, 16).replace('T', ' ')} · ${elo.evento} · ${elo.detalhe} · #${elo.hash}`));
+    lista.append(txt('li', `${elo.quando.slice(0, 16).replace('T', ' ')} · ${elo.evento} · ${elo.detalhe} · #${elo.hash}`));
   }
-  auditoria.appendChild(lista);
+  auditoria.append(lista);
   const acoes = el('div', 'linha-acoes');
   const botoes = [
     ['Exportar CSV', () => baixar('pix-automatico-cobrancas.csv', exportarCSV(estado.assinantes, estado.cobrancas), 'text/csv')],
@@ -359,7 +353,7 @@ function renderAgenda() {
     const b = el('button', 'botao', rotulo);
     b.type = 'button';
     b.addEventListener('click', fn);
-    acoes.appendChild(b);
+    acoes.append(b);
   }
   const importar = entrada('importar-json', 'file', '', { accept: 'application/json' });
   importar.addEventListener('change', async () => {
@@ -375,8 +369,8 @@ function renderAgenda() {
     toast('Backup importado e conferido.');
   });
   acoes.append(campo('Importar backup JSON', null, importar));
-  auditoria.appendChild(acoes);
-  frag.appendChild(auditoria);
+  auditoria.append(acoes);
+  frag.append(auditoria);
   return frag;
 }
 
@@ -384,10 +378,10 @@ function renderMetodo() {
   const frag = document.createDocumentFragment();
   const secao = el('section', 'painel metodo');
   secao.append(
-    el('h1', null, 'Regras e fontes'),
-    el('p', null, 'O Pix Automático troca boleto e cartão na recorrência: o pagador autoriza uma única vez no banco dele, com valor máximo, e cada mês a cobrança é enviada com antecedência para o débito acontecer na madrugada do vencimento.'),
+    txt('h1', 'Regras e fontes'),
+    txt('p', 'O Pix Automático troca boleto e cartão na recorrência: o pagador autoriza uma única vez no banco dele, com valor máximo, e cada mês a cobrança é enviada com antecedência para o débito acontecer na madrugada do vencimento.'),
   );
-  secao.appendChild(faixaJanela());
+  secao.append(faixaJanela());
   const lista = el('ul', 'regras');
   const itens = [
     'Autorização única do pagador, com valor máximo: cobrança acima do teto não é aceita aqui nem deve ser enviada ao PSP.',
@@ -398,12 +392,12 @@ function renderMetodo() {
     'Resolução BCB 597/2026: monitoramento de cobrança indevida — por isso cada ação aqui entra numa trilha de auditoria encadeada por hash.',
     'Honestidade: esta demo é local e NÃO processa Pix, não guarda chave Pix, CPF ou senha, e não envia WhatsApp sem a API oficial. A arquitetura cloud gratuita e onde o PSP entraria estão em docs/architecture.md do repositório.',
   ];
-  for (const item of itens) lista.appendChild(el('li', null, item));
-  secao.appendChild(lista);
+  for (const item of itens) lista.append(txt('li', item));
+  secao.append(lista);
   const exemplo = janelaEnvio('2026-12-20');
   const prazo = prazoCancelamento('2026-12-20');
-  secao.appendChild(el('p', 'ajuda', `Exemplo: vencimento 20/12/2026 → enviar entre ${formatarData(exemplo.inicio)} e ${formatarData(exemplo.fim)}; cancelar até ${formatarData(prazo.data)} às ${prazo.hora} (${prazo.fuso}). Fonte das regras/tarifas: ${REGRAS.fonte} (data-base ${formatarData(REGRAS.fonteData)}).`));
-  frag.appendChild(secao);
+  secao.append(el('p', 'ajuda', `Exemplo: vencimento 20/12/2026 → enviar entre ${formatarData(exemplo.inicio)} e ${formatarData(exemplo.fim)}; cancelar até ${formatarData(prazo.data)} às ${prazo.hora} (${prazo.fuso}). Fonte das regras/tarifas: ${REGRAS.fonte} (data-base ${formatarData(REGRAS.fonteData)}).`));
+  frag.append(secao);
   return frag;
 }
 
@@ -414,7 +408,7 @@ function mostrarCarregando(mensagem) {
   caixa.setAttribute('role', 'status');
   const barra = el('div', 'skeleton skeleton-agenda');
   barra.setAttribute('aria-hidden', 'true');
-  caixa.append(barra, el('p', null, mensagem));
+  caixa.append(barra, txt('p', mensagem));
   app.prepend(caixa);
   return caixa;
 }

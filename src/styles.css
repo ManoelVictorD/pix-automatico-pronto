@@ -1,17 +1,9 @@
-/* Pix Automático Pronto — verde-menta bancário claro + roxo-uva.
-   Tokens em docs/DESIGN.md. Cartões de calendário são a assinatura. */
-:root{
-  --menta-fundo:#E9F7EF; --menta-cartao:#FFFFFF; --menta-borda:#BFE3D2;
-  --menta-forte:#0B6B4F; --menta-texto:#123528; --menta-suave:#4A6B5D;
-  --uva:#6D28A8; --uva-fundo:#F3EAFB; --uva-texto:#3E1466;
-  --alerta:#9A3412; --alerta-fundo:#FFF1E8;
-  --raio:16px; --sombra:0 10px 28px rgba(11,107,79,.12);
-}
+:root{--fundo:#E9F7EF; --cartao:#fff; --borda:#BFE3D2; --forte:#0B6B4F; --texto:#123528; --suave:#4A6B5D; --uva:#6D28A8; --uva-bg:#F3EAFB; --uva-tx:#3E1466; --alerta:#9A3412; --alerta-bg:#FFF1E8; --raio:16px; --bd:1px solid var(--borda); --sombra:0 10px 28px rgba(11,107,79,.12);}
 *{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--menta-fundo),#F7FCF9 420px);color:var(--menta-texto);line-height:1.55}
-a{color:var(--menta-forte);font-weight:600}
+body{margin:0;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(180deg,var(--fundo),#F7FCF9 420px);color:var(--texto);line-height:1.55}
+a{color:var(--forte);font-weight:600}
 :focus-visible{outline:3px solid var(--uva);outline-offset:2px;border-radius:6px}
-.topo{background:var(--menta-forte);color:#fff}
+.topo{background:var(--forte);color:#fff}
 .topo .interno{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .marca{color:#fff;text-decoration:none;font-size:1.25rem;font-weight:800;letter-spacing:-.01em}
 .marca-icone{color:#A7F3D0}
@@ -20,104 +12,88 @@ a{color:var(--menta-forte);font-weight:600}
 .topo nav a{color:#E9F7EF;text-decoration:none}
 .topo nav a:hover{text-decoration:underline}
 .selo{background:var(--uva);color:#fff;border-radius:999px;padding:5px 12px;font-size:.8rem;font-weight:700}
-main{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px}
+main{max-width:1180px;margin:0 auto;padding:28px 20px 48px;display:grid;gap:22px;min-height:100svh}
 main>*{min-width:0}
 .hero h1{overflow-wrap:break-word;font-size:clamp(1.9rem,4.5vw,3rem);line-height:1.08;margin:.2em 0;letter-spacing:-.02em}
 .kicker{color:var(--uva);font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem;margin:0}
-.lede{max-width:72ch;font-size:1.06rem;color:var(--menta-suave)}
-.demo-selo{display:inline-block;background:var(--uva-fundo);color:var(--uva-texto);border:1px dashed var(--uva);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
+.lede{max-width:72ch;font-size:1.06rem;color:var(--suave)}
+.demo-selo{display:inline-block;background:var(--uva-bg);color:var(--uva-tx);border:1px dashed var(--uva);border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85rem}
 .faixa-janela{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
-.etapa{border-radius:12px;padding:12px 14px;border:1px solid var(--menta-borda);background:#fff;display:grid;gap:2px}
+.etapa{border-radius:12px;padding:12px 14px;border:var(--bd);background:#fff;display:grid;gap:2px}
 .etapa strong{font-size:1rem}
-.etapa span{font-size:.85rem;color:var(--menta-suave)}
-.etapa.janela{border-top:6px solid var(--menta-forte)}
+.etapa span{font-size:.85rem;color:var(--suave)}
+.etapa.janela{border-top:6px solid var(--forte)}
 .etapa.prazo{border-top:6px solid var(--uva)}
 .etapa.debito{border-top:6px solid #1D4ED8}
 .etapa.retry{border-top:6px solid #B45309}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.kpi{background:var(--menta-cartao);border:1px solid var(--menta-borda);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra);display:grid;gap:2px}
-.kpi strong{font-size:1.5rem;color:var(--menta-forte)}
-.kpi span{font-size:.85rem;color:var(--menta-suave)}
-.painel{background:var(--menta-cartao);border:1px solid var(--menta-borda);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra)}
+.kpi{background:var(--cartao);border:var(--bd);border-radius:var(--raio);padding:16px;box-shadow:var(--sombra);display:grid;gap:2px}
+.kpi strong{font-size:1.5rem;color:var(--forte)}
+.kpi span{font-size:.85rem;color:var(--suave)}
+.painel{background:var(--cartao);border:var(--bd);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra)}
 .painel h2{margin-top:0;letter-spacing:-.01em}
-.ajuda{color:var(--menta-suave);font-size:.92rem}
+.ajuda{color:var(--suave);font-size:.92rem}
 .agenda-semana{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}
-.dia{border:1px solid var(--menta-borda);border-radius:14px;overflow:hidden;background:#FCFEFD;min-height:150px;display:flex;flex-direction:column}
+.dia{border:var(--bd);border-radius:14px;overflow:hidden;background:#FCFEFD;min-height:150px;display:flex;flex-direction:column}
 .dia.hoje{border:2px solid var(--uva);box-shadow:0 8px 22px rgba(109,40,168,.18)}
-.dia-topo{background:var(--menta-forte);color:#fff;padding:8px 10px;display:flex;align-items:baseline;gap:6px}
+.dia-topo{background:var(--forte);color:#fff;padding:8px 10px;display:flex;align-items:baseline;gap:6px}
 .dia.hoje .dia-topo{background:var(--uva)}
 .dia-semana{text-transform:uppercase;font-size:.72rem;font-weight:800;letter-spacing:.06em}
 .dia-numero{font-size:1.5rem;line-height:1}
 .dia-mes{font-size:.75rem;opacity:.9}
-.dia-item{margin:8px 10px 0;font-size:.8rem;border-radius:8px;padding:6px 8px;background:var(--menta-fundo)}
+.dia-item{margin:8px 10px 0;font-size:.8rem;border-radius:8px;padding:6px 8px;background:var(--fundo)}
 .dia-item.debito{background:#E3ECFD}
-.dia-item.prazo{background:var(--uva-fundo);color:var(--uva-texto)}
-.dia-vazio{margin:10px;font-size:.82rem;color:var(--menta-suave)}
+.dia-item.prazo{background:var(--uva-bg);color:var(--uva-tx)}
+.dia-vazio{margin:10px;font-size:.82rem;color:var(--suave)}
 .dia-janela{margin:8px 10px 10px;font-size:.78rem;color:var(--uva);font-weight:700}
 .grade-assinantes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.assinante{border:1px solid var(--menta-borda);border-radius:14px;padding:16px;background:#FCFEFD}
+.assinante{border:var(--bd);border-radius:14px;padding:16px;background:#FCFEFD}
 .assinante h3{margin:.45em 0 .2em}
 .assinante p{margin:.2em 0}
-.carimbo{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:800;background:var(--menta-fundo);color:var(--menta-forte)}
-.carimbo.pendente{background:var(--alerta-fundo);color:var(--alerta)}
+.carimbo{display:inline-block;border-radius:999px;padding:3px 10px;font-size:.75rem;font-weight:800;background:var(--fundo);color:var(--forte)}
+.carimbo.pendente{background:var(--alerta-bg);color:var(--alerta)}
 .carimbo.cancelado,.carimbo.revogado{background:#F3F4F6;color:#374151}
 .linha-gerar,.linha-acoes{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin-top:18px}
 .rolagem{overflow-x:auto;max-width:100%}
 .tabela{width:100%;border-collapse:collapse;font-size:.92rem;min-width:860px}
-.tabela th,.tabela td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--menta-borda);vertical-align:top}
-.tabela th{color:var(--menta-suave);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
+.tabela th,.tabela td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.tabela th{color:var(--suave);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em}
 .status{font-weight:800}
-.status.debitada{color:var(--menta-forte)}
+.status.debitada{color:var(--forte)}
 .status.falhou,.status.cancelada{color:var(--alerta)}
 .status.retry{color:#B45309}
 .status.enviada{color:var(--uva)}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;min-width:170px}
-.botao{border:1px solid var(--menta-forte);background:#fff;color:var(--menta-forte);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit}
-.botao:hover{background:var(--menta-fundo)}
-.botao.primario{background:var(--menta-forte);color:#fff}
+.botao{border:1px solid var(--forte);background:#fff;color:var(--forte);border-radius:10px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit}
+.botao:hover{background:var(--fundo)}
+.botao.primario{background:var(--forte);color:#fff}
 .botao.primario:hover{background:#095c43}
 .botao.mini{padding:5px 9px;font-size:.8rem;border-radius:8px}
 .botao.uva{border-color:var(--uva);color:var(--uva)}
-.botao.uva:hover{background:var(--uva-fundo)}
+.botao.uva:hover{background:var(--uva-bg)}
 .grade-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;align-items:end}
 label{display:grid;gap:5px;font-weight:700;font-size:.9rem}
-label small{font-weight:500;color:var(--menta-suave)}
-input,select,textarea{font:inherit;padding:10px 12px;border:1px solid var(--menta-borda);border-radius:10px;background:#fff;color:var(--menta-texto);width:100%}
+label small{font-weight:500;color:var(--suave)}
+input,select,textarea{font:inherit;padding:10px 12px;border:var(--bd);border-radius:10px;background:#fff;color:var(--texto);width:100%}
 textarea{resize:vertical;margin-bottom:12px}
 .resultado-tarifa{margin-top:14px}
-.destaque-uva{color:var(--uva-texto);background:var(--uva-fundo);border-radius:10px;padding:10px 14px;font-weight:800}
-.alerta{color:var(--alerta);background:var(--alerta-fundo);border-radius:10px;padding:10px 14px;font-weight:700}
-.trilha{font-size:.88rem;color:var(--menta-suave);display:grid;gap:6px;padding-left:22px}
+.destaque-uva{color:var(--uva-tx);background:var(--uva-bg);border-radius:10px;padding:10px 14px;font-weight:800}
+.alerta{color:var(--alerta);background:var(--alerta-bg);border-radius:10px;padding:10px 14px;font-weight:700}
+.trilha{font-size:.88rem;color:var(--suave);display:grid;gap:6px;padding-left:22px}
 .regras{display:grid;gap:10px;padding-left:22px;max-width:78ch}
 .erro{color:var(--alerta);font-weight:700}
-.rodape{border-top:1px solid var(--menta-borda);background:#fff}
-.rodape p{max-width:1180px;margin:0 auto;padding:20px;color:var(--menta-suave);font-size:.92rem}
-#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--menta-texto);color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;opacity:0;transition:.25s;max-width:min(92vw,640px);text-align:center;z-index:10}
+.rodape{border-top:1px solid var(--borda);background:#fff}
+.rodape p{max-width:1180px;margin:0 auto;padding:20px;color:var(--suave);font-size:.92rem}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:var(--texto);color:#fff;border-radius:999px;padding:11px 18px;font-weight:700;opacity:0;transition:.25s;max-width:min(92vw,640px);text-align:center;z-index:10}
 #toast.mostrar{transform:translate(-50%,0);opacity:1}
 @media (max-width:900px){.agenda-semana{grid-template-columns:repeat(2,1fr)}.faixa-janela{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:520px){.agenda-semana{grid-template-columns:1fr}.faixa-janela{grid-template-columns:1fr}.topo nav{margin-left:0}main{padding:20px 14px 40px}.painel{padding:16px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-
-/* Estados (A95): carregando com skeleton da agenda (sem salto de
-   layout) e vazio com próxima ação. */
-.estado-carregando{color:var(--menta-suave);padding:12px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.skeleton-agenda{animation:none}}
+.estado-carregando{color:var(--suave);padding:12px 0}
 .skeleton{border-radius:12px;background:#cfe8da}
 .skeleton-agenda{height:9rem;margin-bottom:10px;animation:skeleton-pulso 1.2s ease-in-out infinite alternate}
 @keyframes skeleton-pulso{from{opacity:.45}to{opacity:.9}}
-@media (prefers-reduced-motion:reduce){.skeleton-agenda{animation:none}}
-
-/* Elevacao de acessibilidade (2026-12-19): regras que estavam em bloco
-   de estilo embutido no HTML, bloqueado pela CSP style-src 'self', e
-   por isso nunca se aplicavam (o link de pular ficava visivel no topo).
-   Agora vivem na folha externa. A regra de tabela do bloco original
-   nao entra: a tabela ja vive em .rolagem, regiao rolavel propria. */
 .skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
 .skip-link:focus{left:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 img,video,canvas,svg{max-width:100%}
-/* Reserva de espaco (CLS, 2026-12-19): com o skeleton curto, o rodape
-   nascia visivel na primeira tela e era empurrado para fora quando o
-   conteudo real entrava (CLS local 0,211 no mobile). Com altura minima
-   de uma tela no main, o rodape nasce abaixo da dobra e nao se move. */
-main{min-height:100svh}

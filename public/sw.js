@@ -2,7 +2,7 @@
 // Cacheia SÓ o shell do app e os assets públicos versionados. NUNCA
 // cacheia dado de assinante/cobrança — o armazenamento local é o único
 // lugar onde o estado do usuário vive.
-const CACHE_NAME = 'pix-automatico-pronto-v2';
+const CACHE_NAME = 'pix-automatico-pronto-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './frame-buster.js', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));

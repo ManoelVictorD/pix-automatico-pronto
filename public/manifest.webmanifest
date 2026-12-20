@@ -1,1 +1,89 @@
-{"background_color":"#E9F7EF","description":"Gestão de recorrência Pix Automático sem mover dinheiro: autorização com teto, agenda de envio 2–10 dias, cancelamento 23h59 da véspera, débito 0h–8h, retry 18h–21h, comparador de tarifa e auditoria.","display":"standalone","icons":[{"purpose":"any","sizes":"192x192","src":"icons/icon-192.png","type":"image/png"},{"purpose":"any","sizes":"512x512","src":"icons/icon-512.png","type":"image/png"},{"purpose":"maskable","sizes":"512x512","src":"icons/maskable-512.png","type":"image/png"}],"lang":"pt-BR","name":"Pix Automático Pronto","orientation":"portrait","scope":"./","short_name":"Pix Pronto","start_url":"./","theme_color":"#0B6B4F"}
+{
+  "background_color": "#E9F7EF",
+  "description": "Gestão de recorrência Pix Automático sem mover dinheiro: autorização com teto, agenda de envio 2–10 dias, cancelamento 23h59 da véspera, débito 0h–8h, retry 18h–21h, comparador de tarifa e auditoria.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icons/icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icons/icon-512.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "maskable",
+      "sizes": "512x512",
+      "src": "icons/maskable-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "pt-BR",
+  "name": "Pix Automático Pronto",
+  "orientation": "portrait",
+  "scope": "./",
+  "short_name": "Pix Pronto",
+  "start_url": "./",
+  "theme_color": "#0B6B4F",
+  "shortcuts": [
+    {
+      "name": "Agenda da semana",
+      "short_name": "Agenda",
+      "description": "Ver a agenda de cobranças da semana",
+      "url": "./",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Novo assinante",
+      "short_name": "Novo",
+      "description": "Cadastrar um novo assinante",
+      "url": "./#/novo",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Regras e fontes",
+      "short_name": "Regras",
+      "description": "Ver as regras do Pix Automático e as fontes",
+      "url": "./#/metodo",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/desktop.png",
+      "sizes": "1440x1000",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Agenda de cobranças em computador"
+    },
+    {
+      "src": "screenshots/celular.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Agenda de cobranças em celular"
+    }
+  ]
+}

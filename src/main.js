@@ -182,6 +182,7 @@ function secaoComparador() {
 
 function secaoNovoAssinante() {
   const secao = el('section', 'painel');
+  secao.id = 'novo-assinante';
   secao.append(txt('h2', 'Novo assinante'), el('p', 'ajuda', 'Sem CPF, chave Pix ou telefone completo: só nome/apelido, plano, valores e dia. A autorização acontece no banco do pagador.'));
   const form = el('form', 'grade-form');
   const nome = entrada('novo-nome', 'text', '', { required: '', maxlength: '60', placeholder: 'Ex.: Academia Viva' });
@@ -416,6 +417,11 @@ function render() {
   const rota = location.hash.replace('#', '') || '/';
   app.replaceChildren(rota.startsWith('/metodo') ? renderMetodo() : renderAgenda());
   app.setAttribute('aria-busy', 'false');
+  // Atalho do app instalado (ESP-07/A125): #/novo abre a agenda já
+  // rolada até o cadastro de assinante.
+  if (rota.startsWith('/novo')) {
+    document.getElementById('novo-assinante')?.scrollIntoView({ block: 'start' });
+  }
 }
 window.addEventListener('hashchange', render);
 render();

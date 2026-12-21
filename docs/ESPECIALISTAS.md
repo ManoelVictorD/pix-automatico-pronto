@@ -25,7 +25,7 @@ em cada linha; departamento sem superfície é N/A justificado, nunca pulado.
 | ESP-10 | Cloud/DevOps/SRE | PASSA | baseline/arsenal da disciplina → Pages + CI completo; custo zero |
 | ESP-11 | Segurança ofensiva | PASSA | baseline/arsenal da disciplina → cobrança R$ 9.999 com teto R$ 20, CSV formula, documento em campo vizinho e IDs duplicados recusados em regressão |
 | ESP-12 | Segurança defensiva/AppSec | PASSA | baseline/arsenal da disciplina → CSP+frame-buster, neutralização de fórmula CSV/Markdown, canário A49 |
-| ESP-13 | Privacidade/LGPD/governança IA | PASSA | baseline/arsenal da disciplina → sem CPF/chave Pix/telefone em nenhum campo (nome, plano, PSP, contato) |
+| ESP-13 | Privacidade/LGPD/governança IA | PASSA | baseline/arsenal da disciplina → sem CPF/chave Pix/telefone em nenhum campo (nome, plano, PSP, contato); cofre WebCrypto AES-GCM do estado local com migração do claro, exportar e apagar provados em tests/cofre-esp13.test.js (21/12/2026) |
 | ESP-14 | QA/testes todas camadas | PASSA | baseline/arsenal da disciplina → fuzz, mutação dirigida, cobertura ratchet, transições com relógio testadas |
 | ESP-15 | Performance | PASSA | baseline/arsenal da disciplina → budget e gate visual 3 viewports |
 | ESP-16 | Acessibilidade | PASSA | baseline/arsenal da disciplina → axe e a11y-visual no CI |

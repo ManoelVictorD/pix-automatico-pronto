@@ -2,34 +2,55 @@
 // do usuário entra como HTML). Estado em localStorage; demo rotulada na
 // primeira visita. Nenhum Pix é processado: gestão de recorrência apenas.
 import { REGRAS, agendaSemana, comparadorTarifa, estadoDemo, exportarCSV, exportarEstado, formatarBRL, formatarData, formatarDiaSemana, gerarCobrancas, janelaEnvio, mensagemWhatsApp, normalizarAssinante, partesSP, prazoCancelamento, proximaAcao, registrarAuditoria, relatorioMarkdown, resumo, transicionar, validarImportacao, verificarAuditoria, } from './lib/pix.js';
+import { ehCifrado, lerCifrado, removerCifrado, salvarCifrado } from './lib/cofre.js';
 
 const CHAVE = 'pix-automatico-pronto-v1';
 const app = document.getElementById('app');
 const toastEl = document.getElementById('toast');
 const hojeSP = () => partesSP(new Date().toISOString())?.data ?? new Date().toISOString().slice(0, 10);
 
-function carregar() {
-  try {
-    const bruto = localStorage.getItem(CHAVE);
-    if (bruto) {
-      const estado = validarImportacao(bruto);
-      if (estado && estado.assinantes.length) return { ...estado, demo: false };
-    }
-  } catch { /* armazenamento indisponível: demo em memória */ }
-  return estadoDemo(hojeSP());
+// ESP-13: estado persistido só cifrado (AES-GCM, src/lib/cofre.js).
+// Legado em claro carrega e migra na primeira gravação; envelope
+// cifrado decifra de forma assíncrona sem ser sobrescrito antes.
+const COFRE_DB = 'cofre-pix-automatico-pronto';
+let persistenciaPronta = true;
+function brutoSalvo() {
+  try { return localStorage.getItem(CHAVE); } catch { return null; }
 }
-let estado = carregar();
+function estadoDeTexto(texto) {
+  const carregado = validarImportacao(texto);
+  return carregado && carregado.assinantes.length ? { ...carregado, demo: false } : null;
+}
+function carregarClaro() {
+  const bruto = brutoSalvo();
+  if (bruto && ehCifrado(bruto)) { persistenciaPronta = false; return null; }
+  return bruto ? estadoDeTexto(bruto) : null;
+}
+let estado = carregarClaro() ?? estadoDemo(hojeSP());
 let mensagemAtual = '';
 
+let filaSalvar = Promise.resolve();
 function salvar() {
-  try {
-    localStorage.setItem(CHAVE, exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria));
-    return true;
-  } catch {
-    // Falha de persistencia nunca silenciosa (quintupla 17/12).
-    toast('Não consegui guardar neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora para não perder o trabalho.');
-    return false;
-  }
+  if (!persistenciaPronta) return false;
+  const texto = exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria);
+  filaSalvar = filaSalvar.then(async () => {
+    if (!await salvarCifrado(localStorage, CHAVE, texto, COFRE_DB)) {
+      // Falha de persistência nunca silenciosa (quíntupla 17/12).
+      toast('Não consegui guardar cifrado neste aparelho (armazenamento cheio ou bloqueado). Exporte o backup agora para não perder o trabalho.');
+    }
+  });
+  return true;
+}
+function apagarDados() {
+  if (!confirm('Apagar os dados deste aparelho? O texto cifrado e a chave serão removidos.')) return;
+  persistenciaPronta = false;
+  filaSalvar = filaSalvar.then(async () => {
+    await removerCifrado(localStorage, CHAVE, COFRE_DB);
+    estado = estadoDemo(hojeSP());
+    persistenciaPronta = true;
+    render();
+    toast('Dados deste aparelho apagados.');
+  });
 }
 function auditar(evento, detalhe) {
   estado.auditoria = registrarAuditoria(estado.auditoria, evento, detalhe, new Date().toISOString());
@@ -349,6 +370,7 @@ function renderAgenda() {
     ['Exportar CSV', () => baixar('pix-automatico-cobrancas.csv', exportarCSV(estado.assinantes, estado.cobrancas), 'text/csv')],
     ['Exportar relatório Markdown', () => baixar('pix-automatico-agenda.md', relatorioMarkdown(estado.assinantes, estado.cobrancas, hoje), 'text/markdown')],
     ['Exportar JSON (backup)', () => baixar('pix-automatico-backup.json', exportarEstado(estado.assinantes, estado.cobrancas, estado.auditoria), 'application/json')],
+    ['Apagar dados deste aparelho', apagarDados],
   ];
   for (const [rotulo, fn] of botoes) {
     const b = el('button', 'botao', rotulo);
@@ -424,6 +446,15 @@ function render() {
   }
 }
 window.addEventListener('hashchange', render);
+if (brutoSalvo() && !ehCifrado(brutoSalvo())) salvar();
+if (!persistenciaPronta) {
+  lerCifrado(localStorage, CHAVE, COFRE_DB).then((texto) => {
+    const carregado = texto ? estadoDeTexto(texto) : null;
+    if (carregado) estado = carregado;
+    persistenciaPronta = true;
+    render();
+  });
+}
 render();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(() => { /* offline é bônus, nunca quebra a tela */ });

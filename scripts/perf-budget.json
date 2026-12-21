@@ -3,6 +3,6 @@
     "src",
     "index.html"
   ],
-  "maxBytes": 59305,
-  "nota": "medido 51570 bytes em 17/12/2026 +15% ratchet; meta: reduzir"
+  "maxBytes": 64905,
+  "nota": "medido 64905 bytes em 21/12/2026 com o cofre WebCrypto ESP-13 (cifra do estado local, sem margem sobre o medido); meta: reduzir"
 }

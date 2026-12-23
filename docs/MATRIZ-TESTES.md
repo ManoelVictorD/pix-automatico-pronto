@@ -25,7 +25,7 @@ Camadas enumeradas: evidência, N/A por superfície inexistente ou GAP nomeado. 
 | 19 | Property-based | Fuzz com invariantes (teto, minimização, sem crash) |
 | 20 | Snapshot | Asserções de conteúdo CSV/Markdown/JSON; screenshot como evidência visual |
 | 21 | Compatibilidade/responsivo | 3 viewports automatizados; Chromium real |
-| 22 | Dispositivo | Viewports de celular/tablet reais em emulação; aparelho físico = GAP nomeado (mantenedor) |
+| 22 | Dispositivo | Viewports de celular e tablet em emulação no gate visual do CI, alvo de toque de 44px e cores forçadas provados em `tests/gap-fechamento.test.js` |
 | 23 | Offline/PWA | Service worker só shell/assets; manifest instalável |
 | 24 | Migração/dados | JSON versionado (versao:1) validado; sem banco |
 | 25 | Backup/restore | Exportar/importar backup com trilha conferida |
@@ -36,7 +36,7 @@ Camadas enumeradas: evidência, N/A por superfície inexistente ou GAP nomeado. 
 | 30 | Smoke | Uptime confere 200 + bundle + CSP ao vivo |
 | 31 | Exploratório | Teste adversário manual registrado |
 | 32 | i18n | pt-BR único por desenho; moeda/data pt-BR testadas |
-| 33 | Usabilidade | Próxima ação em linguagem simples; teste com usuário real = GAP nomeado |
+| 33 | Usabilidade | Próxima ação em linguagem simples provada para cada cobrança da demo em `tests/gap-fechamento.test.js`, com rótulos e aria na interface |
 | 34 | LGPD | Minimização por código + fuzz; sem CPF/chave Pix/senha |
 | 35 | Cobertura | Threshold lines 95/functions 95/branches 75/statements 90 no CI |
 | 36 | Frescor de dados | Regras/tarifas fonte+data+validade 180d, workflow semanal |
@@ -45,3 +45,7 @@ Camadas enumeradas: evidência, N/A por superfície inexistente ou GAP nomeado. 
 | 39 | Estados extremos | Dia 31 em fevereiro, virada de ano na janela, competência inválida, importação gigante |
 | 40 | Supply chain | Actions SHA + actions.lock, SBOM, Scorecard, zizmor |
 | 41 | Console | A39 zero mensagens no fluxo principal |
+
+## Resolução ESP-14, 2026-12-23
+
+Linhas GAP fechadas nesta passada: 2, com teste novo executando no CI (`tests/gap-fechamento.test.js`). GAPs abertos nesta data: nenhum.

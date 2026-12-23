@@ -97,3 +97,5 @@ textarea{resize:vertical;margin-bottom:12px}
 .skip-link:focus{left:0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 img,video,canvas,svg{max-width:100%}
+/* design-lint-allow: alvo de toque WCAG 44px */
+button, .topo nav a { min-height: 44px; }

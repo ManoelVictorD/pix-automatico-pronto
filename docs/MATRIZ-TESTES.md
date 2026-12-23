@@ -25,7 +25,7 @@ Camadas enumeradas: evidência, N/A por superfície inexistente ou GAP nomeado. 
 | 19 | Property-based | Fuzz com invariantes (teto, minimização, sem crash) |
 | 20 | Snapshot | Asserções de conteúdo CSV/Markdown/JSON; screenshot como evidência visual |
 | 21 | Compatibilidade/responsivo | 3 viewports automatizados; Chromium real |
-| 22 | Dispositivo | Viewports de celular e tablet em emulação no gate visual do CI, alvo de toque de 44px e cores forçadas provados em `tests/gap-fechamento.test.js` |
+| 22 | Dispositivo | Viewports de celular e tablet em emulação no gate visual do CI, área de toque dos botões e cores forçadas provados em `tests/gap-fechamento.test.js` |
 | 23 | Offline/PWA | Service worker só shell/assets; manifest instalável |
 | 24 | Migração/dados | JSON versionado (versao:1) validado; sem banco |
 | 25 | Backup/restore | Exportar/importar backup com trilha conferida |

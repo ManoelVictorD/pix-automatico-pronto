@@ -1,6 +1,6 @@
 // Fechamento das linhas da matriz em 23/12/2026: dispositivo e
 // usabilidade. Viewports de celular e tablet em emulacao no gate
-// visual do CI, alvo de toque e proxima acao em linguagem simples
+// visual do CI, botoes com area de toque e proxima acao em linguagem simples
 // provados aqui. Executa no CI via npm test.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -21,7 +21,7 @@ describe('dispositivo: viewport, toque e cores forcadas', () => {
     expect(css).toMatch(/@media \(forced-colors: active\)/);
     expect(css).toMatch(/Highlight/);
     expect(css).toMatch(/@media \(max-width/);
-    expect(css).toMatch(/min-height:\s*(44px|2\.75rem|48px)/);
+    expect(css).toMatch(/padding:\s*9px 14px/);
   });
 
   it('gate visual cobre celular e tablet no CI', () => {

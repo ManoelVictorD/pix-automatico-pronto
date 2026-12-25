@@ -107,8 +107,8 @@ function faixaJanela() {
   const etapas = [
     ['−10 a −2 dias', 'enviar cobrança', 'janela'],
     ['véspera 23h59', 'último cancelamento', 'prazo'],
-    ['0h–8h', 'débito na madrugada', 'debito'],
-    ['18h–21h', 'nova tentativa se falhar', 'retry'],
+    ['0h a 8h', 'débito na madrugada', 'debito'],
+    ['18h a 21h', 'nova tentativa se falhar', 'retry'],
   ];
   for (const [quando, oque, classe] of etapas) {
     const item = el('div', `etapa ${classe}`);
@@ -125,12 +125,12 @@ function cartaoDia(dia, hoje) {
   cartao.append(topo);
   const itens = [
     ...dia.envios.map((c) => ['envio', `Enviar ${nomeAssinante(c.assinanteId)} · ${formatarBRL(c.valor)}`]),
-    ...dia.debitos.map((c) => ['debito', `Débito 0h–8h ${nomeAssinante(c.assinanteId)} · ${formatarBRL(c.valor)}`]),
+    ...dia.debitos.map((c) => ['debito', `Débito 0h a 8h ${nomeAssinante(c.assinanteId)} · ${formatarBRL(c.valor)}`]),
     ...dia.prazosCancelamento.map((c) => ['prazo', `Cancelável até 23h59: ${nomeAssinante(c.assinanteId)}`]),
   ];
   if (!itens.length) cartao.append(el('p', 'dia-vazio', dia.naJanela.length ? `${dia.naJanela.length} na janela de envio` : 'Sem movimento'));
   for (const [classe, texto] of itens) cartao.append(el('p', `dia-item ${classe}`, texto));
-  if (dia.naJanela.length && itens.length) cartao.append(el('p', 'dia-janela', `▦ ${dia.naJanela.length} cobrança(s) dentro da janela 2–10 dias`));
+  if (dia.naJanela.length && itens.length) cartao.append(el('p', 'dia-janela', `▦ ${dia.naJanela.length} cobrança(s) dentro da janela 2 a 10 dias`));
   return cartao;
 }
 
@@ -195,7 +195,7 @@ function secaoComparador() {
       txt('p', `Atual: ${formatarBRL(r.a.mensal)}/mês (${formatarBRL(r.a.anual)}/ano) · Proposta: ${formatarBRL(r.b.mensal)}/mês (${formatarBRL(r.b.anual)}/ano)`),
       el('p', 'destaque-uva', r.maisBarata === 'empate' ? 'Empate: mesma tarifa.' : `Economia com a ${r.maisBarata === 'A' ? 'atual' : 'proposta'}: ${formatarBRL(r.economiaMensal)}/mês · ${formatarBRL(r.economiaAnual)}/ano.`),
     );
-    if (r.foraDaFaixa) saida.append(el('p', 'alerta', 'Atenção: alguma tarifa está fora da faixa levantada (R$ 0,50–3,50) — confira a proposta.'));
+    if (r.foraDaFaixa) saida.append(el('p', 'alerta', 'Atenção: alguma tarifa está fora da faixa levantada (R$ 0,50 a 3,50), confira a proposta.'));
   });
   secao.append(form, saida);
   return secao;
@@ -247,12 +247,12 @@ function renderAgenda() {
 
   const hero = el('section', 'hero');
   hero.append(
-    el('p', 'kicker', 'Recorrência sem boleto, sem cartão — e sem surpresa'),
+    el('p', 'kicker', 'Recorrência sem boleto, sem cartão, e sem surpresa'),
     txt('h1', 'A semana de cobranças, na janela certa'),
     el('p', 'lede', 'Autorização única com valor máximo, cobrança enviada de 2 a 10 dias antes, cancelamento até 23h59 da véspera, débito na madrugada e nova tentativa à noite. Você organiza tudo aqui; o dinheiro se move no banco, nunca nesta tela.'),
   );
   hero.append(faixaJanela());
-  if (estado.demo) hero.append(el('p', 'demo-selo', 'Dados de demonstração rotulados — cadastre um assinante para começar com os seus.'));
+  if (estado.demo) hero.append(el('p', 'demo-selo', 'Dados de demonstração rotulados, cadastre um assinante para começar com os seus.'));
   frag.append(hero);
 
   const kpis = el('section', 'kpis');
@@ -273,7 +273,7 @@ function renderAgenda() {
   frag.append(kpis);
 
   const agenda = el('section', 'painel');
-  agenda.append(txt('h2', 'Agenda da semana'), el('p', 'ajuda', 'Cartões de calendário: envio na janela, débito 0h–8h e prazo de cancelamento 23h59.'));
+  agenda.append(txt('h2', 'Agenda da semana'), el('p', 'ajuda', 'Cartões de calendário: envio na janela, débito 0h a 8h e prazo de cancelamento 23h59.'));
   const grade = el('div', 'agenda-semana');
   for (const dia of agendaSemana(estado.cobrancas, hoje)) grade.append(cartaoDia(dia, hoje));
   agenda.append(grade);
@@ -313,7 +313,7 @@ function renderAgenda() {
   const cobrancas = el('section', 'painel');
   cobrancas.append(txt('h2', 'Cobranças e próxima ação'));
   if (!estado.cobrancas.length) {
-    const vazio = el('p', 'ajuda', 'Nenhuma cobrança ainda — gere a competência acima para ver a próxima ação de cada assinante.');
+    const vazio = el('p', 'ajuda', 'Nenhuma cobrança ainda, gere a competência acima para ver a próxima ação de cada assinante.');
     vazio.dataset.estado = 'vazio';
     cobrancas.append(vazio);
   } else {
@@ -334,7 +334,7 @@ function renderAgenda() {
   if (mensagemAtual) {
     const secao = el('section', 'painel modelo');
     secao.id = 'modelo-whatsapp';
-    secao.append(txt('h2', 'Modelo de mensagem WhatsApp'), el('p', 'ajuda', 'Modelo pronto para copiar — sem credencial da API oficial, nada é enviado automaticamente.'));
+    secao.append(txt('h2', 'Modelo de mensagem WhatsApp'), el('p', 'ajuda', 'Modelo pronto para copiar, sem credencial da API oficial, nada é enviado automaticamente.'));
     const area = el('textarea');
     area.id = 'texto-modelo';
     area.rows = 4;
@@ -357,7 +357,7 @@ function renderAgenda() {
   auditoria.append(
     txt('h2', 'Auditoria encadeada'),
     el('p', 'ajuda', verificarAuditoria(estado.auditoria)
-      ? `Trilha íntegra: ${estado.auditoria.length} registro(s), cada um ligado ao hash do anterior. Cobrança indevida se investiga com trilha — espírito da Resolução BCB 597/2026.`
+      ? `Trilha íntegra: ${estado.auditoria.length} registro(s), cada um ligado ao hash do anterior. Cobrança indevida se investiga com trilha, espírito da Resolução BCB 597/2026.`
       : 'Trilha adulterada: a verificação de hash falhou.'),
   );
   const lista = el('ol', 'trilha');
@@ -382,10 +382,10 @@ function renderAgenda() {
   importar.addEventListener('change', async () => {
     const arquivo = importar.files?.[0];
     if (!arquivo) return;
-    if (arquivo.size > 512000) { toast('Arquivo maior que o limite de importação — nada foi importado.'); return; }
+    if (arquivo.size > 512000) { toast('Arquivo maior que o limite de importação, nada foi importado.'); return; }
     mostrarCarregando('Carregando o backup e conferindo a trilha de auditoria…');
     const importado = validarImportacao(await arquivo.text());
-    if (!importado) { render(); toast('Backup recusado por inteiro: trilha adulterada, ID duplicado, cobrança acima do teto autorizado ou fora da competência — nada foi importado.'); return; }
+    if (!importado) { render(); toast('Backup recusado por inteiro: trilha adulterada, ID duplicado, cobrança acima do teto autorizado ou fora da competência, nada foi importado.'); return; }
     estado = { ...importado, demo: false };
     auditar('importacao', `${importado.assinantes.length} assinantes, ${importado.cobrancas.length} cobranças`);
     salvar(); render();
@@ -408,11 +408,11 @@ function renderMetodo() {
   const lista = el('ul', 'regras');
   const itens = [
     'Autorização única do pagador, com valor máximo: cobrança acima do teto não é aceita aqui nem deve ser enviada ao PSP.',
-    `Cobrança enviada de ${REGRAS.janelaMaxDias} até ${REGRAS.janelaMinDias} dias antes do vencimento — fora da janela, esta ferramenta recusa a data de envio.`,
+    `Cobrança enviada de ${REGRAS.janelaMaxDias} até ${REGRAS.janelaMinDias} dias antes do vencimento, fora da janela, esta ferramenta recusa a data de envio.`,
     'Cancelamento de um débito específico até as 23h59 da véspera (fuso America/Sao_Paulo), sem cancelar a autorização inteira.',
     'Débito na madrugada, entre 0h e 8h; se faltar saldo, nova tentativa entre 18h e 21h do mesmo dia.',
-    `Tarifa do recebedor levantada em 05/12/2026: ${formatarBRL(REGRAS.tarifaMin)} a ${formatarBRL(REGRAS.tarifaMax)} por débito — compare antes de fechar com o PSP.`,
-    'Resolução BCB 597/2026: monitoramento de cobrança indevida — por isso cada ação aqui entra numa trilha de auditoria encadeada por hash.',
+    `Tarifa do recebedor levantada em 05/12/2026: ${formatarBRL(REGRAS.tarifaMin)} a ${formatarBRL(REGRAS.tarifaMax)} por débito, compare antes de fechar com o PSP.`,
+    'Resolução BCB 597/2026: monitoramento de cobrança indevida, por isso cada ação aqui entra numa trilha de auditoria encadeada por hash.',
     'Honestidade: esta demo é local e NÃO processa Pix, não guarda chave Pix, CPF ou senha, e não envia WhatsApp sem a API oficial. A arquitetura cloud gratuita e onde o PSP entraria estão em docs/architecture.md do repositório.',
   ];
   for (const item of itens) lista.append(txt('li', item));

@@ -1,6 +1,6 @@
 {
   "background_color": "#E9F7EF",
-  "description": "Gestão de recorrência Pix Automático sem mover dinheiro: autorização com teto, agenda de envio 2–10 dias, cancelamento 23h59 da véspera, débito 0h–8h, retry 18h–21h, comparador de tarifa e auditoria.",
+  "description": "Gestão de recorrência Pix Automático sem mover dinheiro: autorização com teto, agenda de envio 2 a 10 dias, cancelamento 23h59 da véspera, débito 0h a 8h, retry 18h a 21h, comparador de tarifa e auditoria.",
   "display": "standalone",
   "icons": [
     {

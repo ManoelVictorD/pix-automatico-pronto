@@ -51,7 +51,7 @@ describe('cancelamento até 23h59 da véspera, fuso America/Sao_Paulo', () => {
     expect(podeCancelar('2026-12-18T15:00:00Z', '2026-12-20')).toBe(true);
     expect(podeCancelar('lixo', '2026-12-20')).toBe(false);
   });
-  it('fases do dia: débito 0h–8h, retry 18h–21h', () => {
+  it('fases do dia: débito 0h–8h, retry 18h a 21h', () => {
     expect(faseDoDia(0)).toBe('debito');
     expect(faseDoDia(7)).toBe('debito');
     expect(faseDoDia(8)).toBe('fora');
@@ -130,7 +130,7 @@ describe('próxima ação e agenda semanal', () => {
     expect(proximaAcao(enviada, '2026-12-19').codigo).toBe('aguardar-debito');
     expect(proximaAcao(enviada, '2026-12-20').codigo).toBe('debito-hoje');
     expect(proximaAcao(enviada, '2026-12-21').codigo).toBe('vencida');
-    expect(proximaAcao({ ...base, status: 'retry' }, '2026-12-20').rotulo).toContain('18h–21h');
+    expect(proximaAcao({ ...base, status: 'retry' }, '2026-12-20').rotulo).toContain('18h a 21h');
   });
   it('agenda tem 7 dias com envios, débitos e prazos no dia certo', () => {
     const enviada = { ...base, status: 'enviada' };
@@ -287,7 +287,7 @@ describe('regressão — auditoria quíntupla 17/12/2026 (passadas 3/4)', () => 
     expect(transicionar(enviada, 'cancelar', '2026-12-19T23:59:00-03:00').ok).toBe(true);
     expect(transicionar(enviada, 'cancelar', '2026-12-20T00:00:00-03:00').ok).toBe(false);
     const retry = transicionar(enviada, 'falhar', '2026-12-20T09:00:00-03:00').cobranca;
-    expect(transicionar(retry, 'debitar', '2026-12-20T10:00:00-03:00').ok).toBe(false); // retry só 18h–21h
+    expect(transicionar(retry, 'debitar', '2026-12-20T10:00:00-03:00').ok).toBe(false); // retry só 18h a 21h
     expect(transicionar(retry, 'falhar', '2026-12-20T20:00:00-03:00').ok).toBe(false); // retry não acabou
   });
 });

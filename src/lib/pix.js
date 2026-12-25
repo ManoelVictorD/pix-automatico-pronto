@@ -223,22 +223,22 @@ export function transicionar(cobranca, evento, agoraISO) {
   if (!agora) return { ok: false, motivo: 'data/hora atual necessária para registrar a transição' };
   if (evento === 'enviar' && !envioNaJanela(agora.data, c.vencimento)) {
     const j = janelaEnvio(c.vencimento);
-    return { ok: false, motivo: `fora da janela de envio: enviar entre ${formatarData(j.inicio)} e ${formatarData(j.fim)} (2–10 dias antes do vencimento)` };
+    return { ok: false, motivo: `fora da janela de envio: enviar entre ${formatarData(j.inicio)} e ${formatarData(j.fim)} (2 a 10 dias antes do vencimento)` };
   }
   if (evento === 'cancelar' && !podeCancelar(agoraISO, c.vencimento)) {
     return { ok: false, motivo: 'prazo de cancelamento encerrado: era até 23h59 da véspera do vencimento' };
   }
   if (evento === 'debitar' && agora.data < c.vencimento) {
-    return { ok: false, motivo: `débito ainda não aconteceu: vencimento em ${formatarData(c.vencimento)} (madrugada 0h–8h)` };
+    return { ok: false, motivo: `débito ainda não aconteceu: vencimento em ${formatarData(c.vencimento)} (madrugada 0h a 8h)` };
   }
   if (evento === 'debitar' && c.status === 'retry' && agora.data === c.vencimento && agora.hora < REGRAS.retryInicio) {
     return { ok: false, motivo: 'nova tentativa só entre 18h e 21h do vencimento' };
   }
   if (evento === 'falhar' && c.status === 'enviada' && (agora.data < c.vencimento || (agora.data === c.vencimento && agora.hora < REGRAS.debitoFim))) {
-    return { ok: false, motivo: 'a madrugada de débito (0h–8h do vencimento) ainda não terminou' };
+    return { ok: false, motivo: 'a madrugada de débito (0h a 8h do vencimento) ainda não terminou' };
   }
   if (evento === 'falhar' && c.status === 'retry' && (agora.data < c.vencimento || (agora.data === c.vencimento && agora.hora < REGRAS.retryFim))) {
-    return { ok: false, motivo: 'a nova tentativa (18h–21h do vencimento) ainda não terminou' };
+    return { ok: false, motivo: 'a nova tentativa (18h a 21h do vencimento) ainda não terminou' };
   }
   const nova = { ...c, status: destino };
   if (evento === 'falhar') nova.tentativas = c.tentativas + 1;
@@ -249,19 +249,19 @@ export function transicionar(cobranca, evento, agoraISO) {
 export function proximaAcao(cobranca, hoje) {
   const c = normalizarCobranca(cobranca);
   if (!c || !ehData(hoje)) return { codigo: 'invalida', rotulo: 'Dados inválidos' };
-  if (c.status === 'debitada') return { codigo: 'concluida', rotulo: 'Debitada — enviar confirmação' };
+  if (c.status === 'debitada') return { codigo: 'concluida', rotulo: 'Debitada, enviar confirmação' };
   if (c.status === 'cancelada') return { codigo: 'cancelada', rotulo: 'Cancelada pelo pagador' };
-  if (c.status === 'falhou') return { codigo: 'falhou', rotulo: 'Falhou após nova tentativa — contato humano' };
-  if (c.status === 'retry') return { codigo: 'retry', rotulo: 'Nova tentativa hoje, 18h–21h' };
+  if (c.status === 'falhou') return { codigo: 'falhou', rotulo: 'Falhou após nova tentativa, contato humano' };
+  if (c.status === 'retry') return { codigo: 'retry', rotulo: 'Nova tentativa hoje, 18h a 21h' };
   if (c.status === 'agendada') {
-    if (hoje < c.dataEnvio) return { codigo: 'aguardar-janela', rotulo: `Enviar em ${formatarData(c.dataEnvio)} (janela 2–10 dias)` };
+    if (hoje < c.dataEnvio) return { codigo: 'aguardar-janela', rotulo: `Enviar em ${formatarData(c.dataEnvio)} (janela 2 a 10 dias)` };
     if (envioNaJanela(hoje, c.vencimento)) return { codigo: 'enviar-hoje', rotulo: 'Enviar cobrança hoje (dentro da janela)' };
-    return { codigo: 'janela-perdida', rotulo: 'Janela de envio perdida — reagendar competência' };
+    return { codigo: 'janela-perdida', rotulo: 'Janela de envio perdida, reagendar competência' };
   }
   // enviada
-  if (hoje < c.vencimento) return { codigo: 'aguardar-debito', rotulo: `Débito na madrugada de ${formatarData(c.vencimento)} (0h–8h); cancelável até 23h59 da véspera` };
-  if (hoje === c.vencimento) return { codigo: 'debito-hoje', rotulo: 'Débito hoje 0h–8h; se falhar, nova tentativa 18h–21h' };
-  return { codigo: 'vencida', rotulo: 'Vencida sem débito registrado — conferir no PSP' };
+  if (hoje < c.vencimento) return { codigo: 'aguardar-debito', rotulo: `Débito na madrugada de ${formatarData(c.vencimento)} (0h a 8h); cancelável até 23h59 da véspera` };
+  if (hoje === c.vencimento) return { codigo: 'debito-hoje', rotulo: 'Débito hoje 0h a 8h; se falhar, nova tentativa 18h a 21h' };
+  return { codigo: 'vencida', rotulo: 'Vencida sem débito registrado, conferir no PSP' };
 }
 
 // Agenda semanal: 7 cartões de calendário a partir de `inicio`, cada um
@@ -310,10 +310,10 @@ export function mensagemWhatsApp(tipo, assinante, cobranca) {
     return `Olá, ${a.nome}! Sua mensalidade de ${valor} (${a.plano}) será debitada via Pix Automático na madrugada de ${venc}, dentro do valor máximo autorizado de ${formatarBRL(a.valorMaximo)}. Para cancelar este débito, é só avisar até as 23h59 do dia anterior.`;
   }
   if (tipo === 'depois') {
-    return `Olá, ${a.nome}! Débito de ${valor} (${a.plano}) confirmado via Pix Automático em ${venc}. Obrigado pela confiança — qualquer dúvida, responda por aqui.`;
+    return `Olá, ${a.nome}! Débito de ${valor} (${a.plano}) confirmado via Pix Automático em ${venc}. Obrigado pela confiança, qualquer dúvida, responda por aqui.`;
   }
   if (tipo === 'falha') {
-    return `Olá, ${a.nome}! Não conseguimos debitar ${valor} (${a.plano}) na madrugada de ${venc}. Faremos nova tentativa hoje entre 18h e 21h. Se puder, confira o saldo — e se preferir cancelar, responda por aqui.`;
+    return `Olá, ${a.nome}! Não conseguimos debitar ${valor} (${a.plano}) na madrugada de ${venc}. Faremos nova tentativa hoje entre 18h e 21h. Se puder, confira o saldo, e se preferir cancelar, responda por aqui.`;
   }
   return '';
 }
@@ -387,12 +387,12 @@ export function formatarBRL(v) {
   return (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 }
 export function formatarData(data) {
-  if (!ehData(data)) return '—';
+  if (!ehData(data)) return '-';
   const [a, m, d] = data.split('-');
   return `${d}/${m}/${a}`;
 }
 export function formatarDiaSemana(data) {
-  if (!ehData(data)) return '—';
+  if (!ehData(data)) return '-';
   return new Intl.DateTimeFormat('pt-BR', { weekday: 'short', timeZone: 'UTC' })
     .format(new Date(`${data}T12:00:00Z`)).replace('.', '');
 }
@@ -424,7 +424,7 @@ export function relatorioMarkdown(assinantes, cobrancas, hoje) {
   const linhas = (cobrancas ?? []).map(normalizarCobranca).filter(Boolean)
     .map((c) => `| ${mdCelula(nomes.get(c.assinanteId) ?? c.assinanteId)} | ${c.competencia} | ${formatarBRL(c.valor)} | ${formatarData(c.dataEnvio)} | ${formatarData(c.vencimento)} | ${c.status} | ${mdCelula(proximaAcao(c, hoje).rotulo)} |`);
   return [
-    '# Pix Automático Pronto — agenda de cobranças', '',
+    '# Pix Automático Pronto, agenda de cobranças', '',
     `Gerado em ${formatarData(hoje)} · ${r.autorizados}/${r.assinantes} autorizados · agendado ${formatarBRL(r.valorAgendado)} · debitado ${formatarBRL(r.valorDebitado)}`,
     '', '| Assinante | Competência | Valor | Envio | Vencimento | Status | Próxima ação |',
     '|---|---|---|---|---|---|---|', ...linhas, '',
